@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("home page returns 200, renders Alfa Slab One Batch logo, patterns, and folded-stack icons", async ({
+test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, patterns, and folded-stack icons", async ({
   page,
   request,
 }) => {
@@ -19,21 +19,28 @@ test("home page returns 200, renders Alfa Slab One Batch logo, patterns, and fol
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
 
-  const heading = page.getByRole("heading", { name: /batch/i });
+  const heading = page.getByRole("heading", { name: /^BATCH$/ });
   await expect(heading).toBeVisible();
+  await expect(
+    page.locator('img[src*="batch-logo-primary.svg"]')
+  ).toHaveCount(0);
 
-  const logoImg = page.locator('img[src*="batch-logo-primary.svg"]');
-  await expect(logoImg).toBeVisible();
-  const logoDims = await logoImg.evaluate((el: HTMLImageElement) => ({
-    complete: el.complete,
-    naturalWidth: el.naturalWidth,
-    naturalHeight: el.naturalHeight,
-  }));
-  expect(logoDims).toEqual({
-    complete: true,
-    naturalWidth: 432,
-    naturalHeight: 120,
+  await page.evaluate(() => document.fonts.ready);
+
+  const fontCheck = await heading.evaluate((el) => {
+    const h1Family = getComputedStyle(el).fontFamily;
+    const bodyFamily = getComputedStyle(document.body).fontFamily;
+    const loadedFamilies = Array.from(document.fonts)
+      .filter((f) => f.status === "loaded")
+      .map((f) => f.family);
+    return { h1Family, bodyFamily, loadedFamilies };
   });
+
+  expect(fontCheck.h1Family.toLowerCase()).toContain("obviously");
+  expect(fontCheck.bodyFamily).toContain("Anton");
+  expect(
+    fontCheck.loadedFamilies.some((f) => f.toLowerCase().includes("obviously"))
+  ).toBe(true);
 
   await expect(page.locator('link[rel="icon"][href="/icon.svg"]')).toHaveCount(
     1

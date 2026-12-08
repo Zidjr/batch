@@ -23,9 +23,8 @@
 ## 3. Style (owner-supplied prompt)
 
 - **Layout & vibe — "Flying Papers" poster style:** Saturday-morning-cartoon poster style. One big idea / dominant display headline per screen, one supporting illustration, one inline action, generous breathing room. Flat colours, no drop shadows. Cards `6px` radius, buttons/tags `100px` pill radius. Borders do the work instead of shadows. Huge condensed display type (display 184–341px, tight 0.80–0.85 leading, 0.02em tracking). Confetti accent cards used one at a time, never side by side in the same row. Micro-copy in mono at 12px with tight leading (receipt texture).
-- **Display font:** condensed grotesk / condensed display, weights 800–900 (Founders Grotesk Condensed, Knockout, Druk Wide, Anton / Archivo Black class)
-- **Body/UI font:** Inter (or Degular/IBM Plex Sans class), 16–18px
-- **Mono font:** JetBrains Mono / IBM Plex Mono, 12–14px, for micro-labels, tags, prices
+- **Wordmark & Display font:** **Obviously** (`assets/fonts/obviously-demo/ObviouslyDemo-Black.otf`, Normal Black, weight `900`), with **Anton** as fallback (see `docs/DECISIONS.md`)
+- **Body/UI/Labels/Micro font:** **Anton** (`@fontsource/anton`) — used for body copy, buttons, labels, and everything else
 - **Icons — "Say Briefly" style:** hand-drawn monoline sketch icons, `1.5–2px` stroke, slightly imperfect, unfilled. No photography for icons; product photos are real photos.
 - **Do not use:** the Flying Papers violet palette (`#8584bd` etc.) — Batch colours only. No drop shadows, no gradients, no filled CTA buttons (outlined Brick Red actions + pill buttons only).
 

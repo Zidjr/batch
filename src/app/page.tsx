@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 export default function HomePage() {
   return (
     <main className="min-h-screen w-full flex flex-col bg-cream-white">
@@ -11,15 +9,8 @@ export default function HomePage() {
           backgroundSize: "96px 96px",
         }}
       >
-        <h1>
-          <Image
-            src="/brand/batch-logo-primary.svg"
-            alt="Batch"
-            width={432}
-            height={120}
-            priority
-            className="w-full max-w-[432px] h-auto"
-          />
+        <h1 className="font-display font-black text-[clamp(4.5rem,18vw,13rem)] leading-[0.84] tracking-[0.02em] uppercase text-carbon select-none">
+          BATCH
         </h1>
       </section>
       <footer

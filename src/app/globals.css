@@ -10,9 +10,9 @@
   --radius-card: 6px;
   --radius-pill: 100px;
 
-  --font-display: "Anton", "Archivo Black", sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-obviously), "Anton", sans-serif;
+  --font-sans: "Anton", sans-serif;
+  --font-mono: "Anton", sans-serif;
 }
 
 body {
