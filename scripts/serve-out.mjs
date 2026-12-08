@@ -15,6 +15,7 @@ const MIME_TYPES = new Map([
   [".woff2", "font/woff2"],
   [".woff", "font/woff"],
   [".json", "application/json; charset=utf-8"],
+  [".webmanifest", "application/manifest+json"],
   [".png", "image/png"],
   [".jpg", "image/jpeg"],
   [".ico", "image/x-icon"],
