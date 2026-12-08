@@ -11,7 +11,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: "npm run start -- -p 3000 -H 127.0.0.1",
+    command: "node scripts/serve-out.mjs",
     port: 3000,
     reuseExistingServer: false,
     timeout: 60000,

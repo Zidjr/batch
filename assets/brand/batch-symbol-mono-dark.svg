@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="title-batch-symbol-mono-dark">
+  <title id="title-batch-symbol-mono-dark">BATCH Folded-Stack Monochrome Dark Symbol</title>
+  <g id="batch-symbol">
+    <path d="M 35 16 H 106 V 38 H 35 A 11 11 0 0 1 35 16 Z" fill="#212529"/>
+    <path d="M 14 49 H 85 A 11 11 0 0 1 85 71 H 14 Z" fill="#212529"/>
+    <path d="M 35 82 H 106 V 104 H 35 A 11 11 0 0 1 35 82 Z" fill="#212529"/>
+  </g>
+</svg>
