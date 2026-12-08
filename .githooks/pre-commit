@@ -1,0 +1,38 @@
+#!/usr/bin/env sh
+set -e
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner
+fi
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+# Reject any .env* file except .env.example
+for f in $staged_files; do
+  base=$(basename "$f")
+  case "$base" in
+    .env.example)
+      ;;
+    .env*)
+      echo "ERROR: Refusing to commit env file: $f"
+      exit 1
+      ;;
+  esac
+done
+
+# Scan added lines in non-documentation/hook files for secret patterns
+for f in $staged_files; do
+  case "$f" in
+    *.md|docs/*|.agents/*|.githooks/*)
+      continue
+      ;;
+  esac
+  added=$(git diff --cached -U0 -- "$f" | grep '^+' | grep -v '^+++' || true)
+  if echo "$added" | grep -qE 'service_role|NEXT_PUBLIC_.*SECRET|postgres://|sk_live_|sk_test_'; then
+    echo "ERROR: Potential secret pattern found in staged changes for $f"
+    exit 1
+  fi
+done

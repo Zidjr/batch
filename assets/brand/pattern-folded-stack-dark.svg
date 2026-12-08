@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="title-pattern-folded-stack-dark">
+  <title id="title-pattern-folded-stack-dark">BATCH Folded-Stack Dark Pattern</title>
+  <rect width="160" height="160" fill="#121212"/>
+  <g transform="translate(14.8, 14.8) scale(0.42)">
+    <path d="M 35 16 H 106 V 38 H 35 A 11 11 0 0 1 35 16 Z" fill="#e82c2a"/>
+    <path d="M 14 49 H 85 A 11 11 0 0 1 85 71 H 14 Z" fill="#212529"/>
+    <path d="M 35 82 H 106 V 104 H 35 A 11 11 0 0 1 35 82 Z" fill="#212529"/>
+  </g>
+  <g transform="translate(94.8, 94.8) scale(0.42)">
+    <path d="M 35 16 H 106 V 38 H 35 A 11 11 0 0 1 35 16 Z" fill="#212529"/>
+    <path d="M 14 49 H 85 A 11 11 0 0 1 85 71 H 14 Z" fill="#212529"/>
+    <path d="M 35 82 H 106 V 104 H 35 A 11 11 0 0 1 35 82 Z" fill="#212529"/>
+  </g>
+  <circle cx="120" cy="40" r="2.2" fill="#212529"/>
+  <circle cx="40" cy="120" r="2.2" fill="#212529"/>
+</svg>

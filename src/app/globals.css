@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brick-red: #e82c2a;
+  --color-carbon: #121212;
+  --color-press-black: #212529;
+  --color-soft-grey: #f2f2f2;
+  --color-cream-white: #ffffff;
+
+  --radius-card: 6px;
+  --radius-pill: 100px;
+
+  --font-display: "Anton", "Archivo Black", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--color-cream-white);
+  color: var(--color-press-black);
+}
