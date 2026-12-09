@@ -23,16 +23,31 @@ for f in $staged_files; do
   esac
 done
 
-# Scan added lines in non-documentation/hook files for secret patterns
+# Scan added lines for secret patterns
 for f in $staged_files; do
   case "$f" in
     *.md|docs/*|.agents/*|.githooks/*)
       continue
       ;;
   esac
+
   added=$(git diff --cached -U0 -- "$f" | grep '^+' | grep -v '^+++' || true)
-  if echo "$added" | grep -qE 'service_role|NEXT_PUBLIC_.*SECRET|postgres://|sk_live_|sk_test_'; then
-    echo "ERROR: Potential secret pattern found in staged changes for $f"
+
+  # Always block hardcoded secret values / Postgres URIs / NEXT_PUBLIC_ secrets everywhere
+  if echo "$added" | grep -qE 'NEXT_PUBLIC_.*SECRET|postgres://|sk_live_|sk_test_|eyJ[A-Za-z0-9_-]{20,}\.'; then
+    echo "ERROR: Potential secret literal or NEXT_PUBLIC_SECRET found in $f"
     exit 1
   fi
+
+  # Strictly forbid any service_role reference in client/app/test/public/env files
+  case "$f" in
+    supabase/migrations/*|scripts/*)
+      ;;
+    *)
+      if echo "$added" | grep -qE 'service_role'; then
+        echo "ERROR: service_role reference forbidden outside server-only scripts/migrations: $f"
+        exit 1
+      fi
+      ;;
+  esac
 done

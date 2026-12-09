@@ -4,7 +4,7 @@
 
 ## 1. The brand
 
-- **New name:** Batch (exact spelling/casing to be confirmed by the owner — do not invent a final spelling; use "Batch" everywhere for now)
+- **New name:** BATCH (all-caps typography-only primary wordmark in Obviously Normal Black; "Batch" in body copy; English-only mark — no Arabic lockup)
 - **Rebranding from:** YCM — "Youth culture mode", Instagram [@ycm.eg](https://www.instagram.com/ycm.eg/), bio "LESS NOISE, MORE STYLE", Cairo-based business account, 569 followers, contact `ycm.egy@gmail.com`
 - **Pivot:** from general streetwear products to **bespoke hoodies / T-shirts for seniors / graduating college students** in Cairo (class batches, one design per batch, group ordering)
 - **Positioning:** minimal, clean, retro-leaning streetwear; drop model; video-first on Instagram; mid-range Egyptian price band LE 350–600
@@ -23,8 +23,10 @@
 ## 3. Style (owner-supplied prompt)
 
 - **Layout & vibe — "Flying Papers" poster style:** Saturday-morning-cartoon poster style. One big idea / dominant display headline per screen, one supporting illustration, one inline action, generous breathing room. Flat colours, no drop shadows. Cards `6px` radius, buttons/tags `100px` pill radius. Borders do the work instead of shadows. Huge condensed display type (display 184–341px, tight 0.80–0.85 leading, 0.02em tracking). Confetti accent cards used one at a time, never side by side in the same row. Micro-copy in mono at 12px with tight leading (receipt texture).
-- **Wordmark & Display font:** **Obviously** (`assets/fonts/obviously-demo/ObviouslyDemo-Black.otf`, Normal Black, weight `900`), with **Anton** as fallback (see `docs/DECISIONS.md`)
-- **Body/UI/Labels/Micro font:** **Anton** (`@fontsource/anton`) — used for body copy, buttons, labels, and everything else
+- **Wordmark & Headlines font:** **Obviously** (`assets/fonts/obviously-demo/ObviouslyDemo-Black.otf`, Normal Black, weight `900`), with **Anton** as fallback (see `docs/DECISIONS.md`)
+- **Body, Buttons & Labels font:** **Anton** (`@fontsource/anton`) — used only for body, buttons, and labels (Inter and JetBrains Mono are not headline fonts)
+- **Dynamic logo system (Disney-style):** Primary logo is the typography-only all-caps `BATCH` wordmark (`assets/brand/batch-logo-*.svg`). The folded-stack symbol (`assets/brand/batch-symbol*.svg`) is secondary ONLY — used alone at tiny sizes (favicon, 32px avatar, woven tab). Never lock symbol + text together; no hoodie mark; no tagline inside the logo.
+- **Brand patterns & guidelines:** 5 seamless tileable vector patterns in `assets/brand/` (mirrored to `public/brand/`): `pattern-swiss-grid.svg` (simple), `pattern-swiss-batch.svg` (advanced Batch garment/senior-drop edition), `pattern-folded-stack-light.svg`, `pattern-folded-stack-dark.svg`, and `pattern-woven-stripe.svg`. Full brand identity rules and Google Flow prompts live in `docs/BRAND-IDENTITY.md`. Note: `assets/fonts/obviously-demo/` are demo files — purchase the commercial Obviously license before launch.
 - **Icons — "Say Briefly" style:** hand-drawn monoline sketch icons, `1.5–2px` stroke, slightly imperfect, unfilled. No photography for icons; product photos are real photos.
 - **Do not use:** the Flying Papers violet palette (`#8584bd` etc.) — Batch colours only. No drop shadows, no gradients, no filled CTA buttons (outlined Brick Red actions + pill buttons only).
 
@@ -91,7 +93,7 @@ Design → class vote / single approved proof → each student selects size and 
 
 ## 11. Open questions for the owner
 
-1. Exact "Batch" spelling/casing; Instagram handle, domain, and Egyptian trademark (Class 25) checks — done or not?
+1. Instagram handle, domain, commercial Obviously font license (replacing `obviously-demo`), and Egyptian trademark (Class 25) checks — done or not? *(Wordmark spelling/casing locked as all-caps `BATCH`, English-only.)*
 2. Real current products + prices (confirm or replace the Shopify starter list above)
 3. Ringer-tee and sweatpants size-guide exact numbers
 4. Deposit % and tiered-pricing thresholds

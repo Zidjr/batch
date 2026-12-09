@@ -8,6 +8,7 @@ Bilingual (Arabic + English, RTL) bespoke senior-merch hoodie/T-shirt store in C
 
 ## Context Files
 - Brief & tokens: `docs/BATCH-BRIEF.md` (source copy: `batch-build-brief.md`)
+- Brand identity, logo rules & Flow prompts: `docs/BRAND-IDENTITY.md` (vectors in `assets/brand/` & `public/brand/`)
 - Stages & prompt pack: `docs/STAGES.md`, `batch-workflow-prompt-pack.md`
 - Rules: `.agents/rules/supabase.md`, `.agents/rules/verification.md`
 
