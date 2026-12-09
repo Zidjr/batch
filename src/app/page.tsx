@@ -124,7 +124,7 @@ export default function HomePage() {
         <video
           ref={heroVideoRef}
           data-testid="hero-video"
-          src="/videos/first-drop.mp4"
+          src="/videos/first-drop.mp4?v=2"
           autoPlay
           muted
           loop
@@ -137,7 +137,7 @@ export default function HomePage() {
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         >
-          <source src="/videos/first-drop.mp4" type="video/mp4" />
+          <source src="/videos/first-drop.mp4?v=2" type="video/mp4" />
         </video>
 
         <div

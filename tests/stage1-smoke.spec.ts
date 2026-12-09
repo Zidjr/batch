@@ -29,11 +29,19 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
 
   const heroVideo = page.getByTestId("hero-video");
   await expect(heroVideo).toBeVisible();
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => {
+    const v = document.querySelector(
+      '[data-testid="hero-video"]'
+    ) as HTMLVideoElement | null;
+    return Boolean(v && v.readyState >= 2 && v.videoWidth > 0);
+  });
+  await page.waitForTimeout(300);
   const videoProps = await heroVideo.evaluate((el) => {
     const v = el as HTMLVideoElement;
     const style = getComputedStyle(v);
     const sec = v.closest("section");
+    const vRect = v.getBoundingClientRect();
+    const sRect = sec?.getBoundingClientRect();
     return {
       muted: v.muted,
       autoplay: v.autoplay,
@@ -41,7 +49,10 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
       playsInline: v.playsInline,
       controls: v.controls,
       paused: v.paused,
-      currentTime: v.currentTime,
+      videoWidth: v.videoWidth,
+      videoHeight: v.videoHeight,
+      widthDiff: sRect ? Math.abs(vRect.width - sRect.width) : 999,
+      heightDiff: sRect ? Math.abs(vRect.height - sRect.height) : 999,
       objectFit: style.objectFit,
       objectPosition: style.objectPosition,
       srcAttr: v.getAttribute("src") ?? "",
@@ -56,10 +67,29 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
   expect(videoProps.controls).toBe(false);
   expect(videoProps.buttonCountInHero).toBe(0);
   expect(videoProps.paused).toBe(false);
+  expect(videoProps.videoWidth).toBe(720);
+  expect(videoProps.videoHeight).toBe(400);
+  expect(videoProps.widthDiff).toBeLessThanOrEqual(1);
+  expect(videoProps.heightDiff).toBeLessThanOrEqual(1);
   expect(videoProps.objectFit).toBe("cover");
   expect(videoProps.objectPosition).toBe("50% 50%");
-  expect(videoProps.srcAttr).toBe("/videos/first-drop.mp4");
-  expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4");
+  expect(videoProps.srcAttr).toBe("/videos/first-drop.mp4?v=2");
+  expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4?v=2");
+
+  // Also confirm mobile viewport fills hero edge-to-edge without black bars
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileVideoFill = await heroVideo.evaluate((el) => {
+    const sec = el.closest("section");
+    const vRect = el.getBoundingClientRect();
+    const sRect = sec?.getBoundingClientRect();
+    return {
+      widthDiff: sRect ? Math.abs(vRect.width - sRect.width) : 999,
+      heightDiff: sRect ? Math.abs(vRect.height - sRect.height) : 999,
+    };
+  });
+  expect(mobileVideoFill.widthDiff).toBeLessThanOrEqual(1);
+  expect(mobileVideoFill.heightDiff).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   const tagline = page.getByTestId("hero-tagline");
   await expect(tagline).toBeVisible();
