@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@fontsource/anton";
 import "./globals.css";
+import { LocaleProvider } from "@/lib/i18n/LocaleContext";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const obviously = localFont({
   src: "../../assets/fonts/obviously-demo/ObviouslyDemo-Black.otf",
@@ -13,7 +16,7 @@ const obviously = localFont({
 
 export const metadata: Metadata = {
   title: "Batch",
-  description: "Batch",
+  description: "Batch — bespoke senior merch in Cairo",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -48,8 +51,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={obviously.variable}>
-      <body className="font-sans antialiased bg-cream-white text-press-black">
-        {children}
+      <body className="font-sans antialiased bg-cream-white text-press-black min-h-screen flex flex-col">
+        <LocaleProvider>
+          <SiteHeader />
+          <div className="flex-1 flex flex-col">{children}</div>
+          <SiteFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

@@ -10,9 +10,9 @@
   --radius-card: 6px;
   --radius-pill: 100px;
 
-  --font-display: var(--font-obviously), "Anton", sans-serif;
-  --font-sans: "Anton", sans-serif;
-  --font-mono: "Anton", sans-serif;
+  --font-display: var(--font-obviously), "Anton", "Geeza Pro", "Arial", sans-serif;
+  --font-sans: "Anton", "Geeza Pro", "Arial", sans-serif;
+  --font-mono: "Anton", "Geeza Pro", "Arial", sans-serif;
 }
 
 body {

@@ -1,0 +1,63 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { COPY, pickText } from "@/lib/i18n/copy";
+
+export function SiteFooter() {
+  const { locale } = useLocale();
+
+  return (
+    <footer className="w-full bg-carbon text-cream-white border-t border-carbon">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2.5">
+            <Image
+              src="/brand/batch-symbol-reversed.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="w-6 h-6"
+            />
+            <span className="font-display font-black text-2xl tracking-[0.02em] uppercase leading-none">
+              BATCH
+            </span>
+          </div>
+          <p className="text-sm text-soft-grey/80 max-w-md">
+            {pickText(COPY.footer.tagline, locale)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5 text-sm uppercase tracking-wide">
+          <Link href="/shop" className="hover:text-brick-red transition-colors">
+            {pickText(COPY.nav.shop, locale)}
+          </Link>
+          <Link
+            href="/size-guide"
+            className="hover:text-brick-red transition-colors"
+          >
+            {pickText(COPY.nav.sizeGuide, locale)}
+          </Link>
+          <Link
+            href="/#contact"
+            className="hover:text-brick-red transition-colors"
+          >
+            {pickText(COPY.nav.contact, locale)}
+          </Link>
+        </div>
+      </div>
+
+      <div
+        aria-label="Batch architectural pattern"
+        className="w-full h-32 border-t border-carbon/25 bg-cream-white"
+        style={{
+          backgroundImage: "url('/brand/pattern-swiss-batch.svg')",
+          backgroundRepeat: "repeat",
+          backgroundSize: "256px 256px",
+          backgroundPosition: "center top",
+        }}
+      />
+    </footer>
+  );
+}
