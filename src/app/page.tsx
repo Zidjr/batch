@@ -12,11 +12,7 @@ import {
   SketchUploadIcon,
 } from "@/components/SketchIcons";
 import { useLocale } from "@/lib/i18n/LocaleContext";
-import {
-  DELIVERY_POLICY_IMAGE,
-  GALLERY_SLOT_IMAGES,
-  REFUND_POLICY_IMAGE,
-} from "@/lib/images/slots";
+import { GALLERY_SLOT_IMAGES } from "@/lib/images/slots";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
   fetchStorefrontExtras,
@@ -245,52 +241,30 @@ export default function HomePage() {
         id="delivery-policy"
         className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15 space-y-8"
       >
-        <div className="space-y-3">
-          <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
-            {pickText(COPY.deliveryPolicy.heading, locale)}
-          </h2>
-          <p className="text-sm sm:text-base text-press-black max-w-2xl">
-            {pickText(COPY.deliveryPolicy.subtitle, locale)}
-          </p>
-        </div>
+        <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
+          {pickText(COPY.deliveryPolicy.heading, locale)}
+        </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[9/16] max-h-[440px] mx-auto w-full">
-              <Image
-                src={DELIVERY_POLICY_IMAGE}
-                alt={pickText(COPY.deliveryPolicy.heading, locale)}
-                fill
-                unoptimized
-                className="object-contain"
-              />
-            </div>
-            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[9/16] max-h-[440px] mx-auto w-full">
-              <Image
-                src={REFUND_POLICY_IMAGE}
-                alt={pickText(COPY.deliveryPolicy.points[2].title, locale)}
-                fill
-                unoptimized
-                className="object-contain"
-              />
-            </div>
-          </div>
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {COPY.deliveryPolicy.points.map((point) => (
-              <div
-                key={point.title.en}
-                className="bg-soft-grey rounded-[6px] border border-carbon/15 p-5 space-y-2"
-              >
-                <h3 className="text-base text-carbon uppercase">
-                  {pickText(point.title, locale)}
+        <ol className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
+          {COPY.deliveryPolicy.sections.map((section) => (
+            <li
+              key={section.num}
+              className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 sm:p-8 space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
+                  {section.num}
+                </span>
+                <h3 className="text-xl text-carbon uppercase">
+                  {pickText(section.title, locale)}
                 </h3>
-                <p className="text-xs sm:text-sm text-press-black leading-relaxed">
-                  {pickText(point.body, locale)}
-                </p>
               </div>
-            ))}
-          </div>
-        </div>
+              <p className="text-sm sm:text-base text-press-black leading-relaxed">
+                {pickText(section.body, locale)}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* FAQ */}

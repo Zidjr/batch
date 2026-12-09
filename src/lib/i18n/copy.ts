@@ -128,43 +128,21 @@ export const COPY = {
       en: "DELIVERY & PRODUCTION POLICY",
       ar: "سياسة التسليم والإنتاج",
     },
-    subtitle: {
-      en: "Confirmed Cairo delivery timelines, zones, return & refund policy, and proof-first production.",
-      ar: "مواعيد ومناطق التوصيل المعتمدة، سياسة الاستبدال والاسترجاع، واعتماد البروفة قبل التصنيع.",
-    },
-    points: [
+    sections: [
       {
-        title: { en: "Delivery Timeframe", ar: "مدة التوصيل" },
+        num: "01",
+        title: { en: "DELIVERY TIME", ar: "مدة التوصيل" },
         body: {
-          en: "3–5 working days for ready stock; 7–10 working days for pre-orders.",
-          ar: "من ٣ إلى ٥ أيام عمل للقطع المتوفرة، ومن ٧ إلى ١٠ أيام عمل للطلبات المسبقة (Pre-orders).",
+          en: "Orders are delivered within 3-5 working days. Pre-orders are delivered within 7-10 working days. Shipping is available across Cairo, Giza, October & New Cairo.",
+          ar: "يتم توصيل الطلبات خلال 3-5 أيام عمل. يتم توصيل الطلبات المسبقة خلال 7-10 أيام عمل. الشحن متاح في القاهرة والجيزة وأكتوبر والقاهرة الجديدة.",
         },
       },
       {
-        title: { en: "Delivery Coverage", ar: "مناطق التوصيل" },
+        num: "02",
+        title: { en: "CANCELLATIONS", ar: "الإلغاء والتعديل" },
         body: {
-          en: "Cairo, Giza, 6th of October, and New Cairo.",
-          ar: "القاهرة، الجيزة، ٦ أكتوبر، والقاهرة الجديدة.",
-        },
-      },
-      {
-        title: {
-          en: "Returns, Exchanges & Refunds",
-          ar: "الاستبدال والاسترجاع",
-        },
-        body: {
-          en: "Return or exchange within 2 days of delivery. Refunds processed within 7 days.",
-          ar: "الاستبدال أو الاسترجاع خلال يومين من الاستلام، واسترداد المبلغ خلال ٧ أيام.",
-        },
-      },
-      {
-        title: {
-          en: "Bespoke Proof & InstaPay",
-          ar: "بروفة التصميم وإنستاباي",
-        },
-        body: {
-          en: "Bespoke senior batches require customer proof approval before production; payments via InstaPay only.",
-          ar: "طلبات الدفعات المخصصة تتطلب اعتماد البروفة قبل التصنيع، والدفع عبر إنستاباي فقط.",
+          en: "In order to change or cancel your order, you need to contact us as soon as possible since all dispatched orders are not subjected to change or cancellation.",
+          ar: "لتعديل أو إلغاء طلبك، يرجى التواصل معنا في أقرب وقت ممكن، حيث أن جميع الطلبات التي تم شحنها غير قابلة للتعديل أو الإلغاء.",
         },
       },
     ],

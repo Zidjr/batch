@@ -146,25 +146,23 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
 
     await expect(page.locator("#gallery")).toContainText("Broke Millionaires");
     await expect(page.locator("#gallery img")).toHaveCount(7);
-    await expect(page.locator("#delivery-policy img")).toHaveCount(2);
+    await expect(page.locator("#delivery-policy img")).toHaveCount(0);
     const gallerySrcs = await page
       .locator("#gallery img")
       .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
     for (const src of gallerySrcs) {
       expect(src).toMatch(/\.jpg$/);
     }
-    const policySrcs = await page
-      .locator("#delivery-policy img")
-      .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
-    for (const src of policySrcs) {
-      expect(src).toMatch(/\.jpg$/);
-    }
     const policyText = await page.locator("#delivery-policy").innerText();
-    expect(policyText).toContain("3–5 working days");
-    expect(policyText).toContain("7–10 working days");
-    expect(policyText).toContain("Cairo, Giza, 6th of October, and New Cairo");
-    expect(policyText).toContain("2 days");
-    expect(policyText).toContain("7 days");
+    expect(policyText).toContain("DELIVERY & PRODUCTION POLICY");
+    expect(policyText).toContain("DELIVERY TIME");
+    expect(policyText).toContain(
+      "Orders are delivered within 3-5 working days. Pre-orders are delivered within 7-10 working days. Shipping is available across Cairo, Giza, October & New Cairo."
+    );
+    expect(policyText).toContain("CANCELLATIONS");
+    expect(policyText).toContain(
+      "In order to change or cancel your order, you need to contact us as soon as possible since all dispatched orders are not subjected to change or cancellation."
+    );
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const homeBroken = await page.evaluate(async () => {
@@ -251,9 +249,13 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     // FW25 Hoodie Set still TBC
     expect(mainText).toContain("To be confirmed by owner");
 
-    // Check static /shop renders 5 real-photo products (13 images total, zero baby tees)
+    // Check /shop renders 5 real-photo products (13 images total, zero baby tees) whether connected to live Supabase or preview slots
     await page.goto("/shop");
-    await expect(page.locator('[data-testid^="product-slot-"]')).toHaveCount(5);
+    await expect(
+      page.locator('[data-testid^="product-card-"], [data-testid^="product-slot-"]')
+    ).toHaveCount(5);
+    await expect(page.getByTestId("product-card-black-baby-tee")).toHaveCount(0);
+    await expect(page.getByTestId("product-card-white-baby-tee")).toHaveCount(0);
     await expect(page.getByTestId("product-slot-black-baby-tee")).toHaveCount(0);
     await expect(page.getByTestId("product-slot-white-baby-tee")).toHaveCount(0);
     await expect(page.locator("main img")).toHaveCount(13);
