@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ProductPhotoCarousel } from "@/components/ProductPhotoCarousel";
 import { SketchHoodieIcon } from "@/components/SketchIcons";
+import { SwissPageHeader } from "@/components/SwissPattern";
 import {
   PRODUCT_GALLERY_IMAGES,
   resolveProductGallery,
@@ -34,15 +35,16 @@ export default function ShopPage() {
 
   return (
     <main className="w-full flex-1 bg-cream-white">
+      <SwissPageHeader maxWidthClass="max-w-6xl">
+        <h1 className="font-display font-black text-5xl sm:text-7xl leading-[0.86] tracking-[0.02em] uppercase text-carbon">
+          {pickText(COPY.shop.heading, locale)}
+        </h1>
+        <p className="text-sm sm:text-base text-press-black">
+          {pickText(COPY.shop.subtitle, locale)}
+        </p>
+      </SwissPageHeader>
+
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="border-b border-carbon/15 pb-8 mb-10 space-y-3">
-          <h1 className="font-display font-black text-5xl sm:text-7xl leading-[0.86] tracking-[0.02em] uppercase text-carbon">
-            {pickText(COPY.shop.heading, locale)}
-          </h1>
-          <p className="text-sm sm:text-base text-press-black">
-            {pickText(COPY.shop.subtitle, locale)}
-          </p>
-        </div>
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

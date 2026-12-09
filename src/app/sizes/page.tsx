@@ -3,6 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SketchGroupIcon } from "@/components/SketchIcons";
+import { SwissPageHeader } from "@/components/SwissPattern";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
@@ -86,8 +87,8 @@ function SizesSheetContent() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-      <div className="border-b border-carbon/15 pb-6 space-y-2">
+    <>
+      <SwissPageHeader maxWidthClass="max-w-4xl">
         <div className="flex items-center gap-3 text-carbon">
           <SketchGroupIcon className="w-8 h-8" />
           <h1 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase">
@@ -97,7 +98,9 @@ function SizesSheetContent() {
         <p className="text-sm sm:text-base text-press-black max-w-2xl">
           {pickText(COPY.sizes.subtitle, locale)}
         </p>
-      </div>
+      </SwissPageHeader>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
 
       <form
         onSubmit={handleLookup}
@@ -288,7 +291,8 @@ function SizesSheetContent() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

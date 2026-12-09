@@ -69,9 +69,17 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
     };
   });
   expect(underlayStyle.backgroundImage).toContain("pattern-swiss-grid.svg");
-  expect(underlayStyle.opacity).toBeGreaterThan(0);
-  expect(underlayStyle.opacity).toBeLessThanOrEqual(0.4);
+  expect(underlayStyle.opacity).toBeGreaterThanOrEqual(0.6);
   expect(underlayStyle.maskImage).not.toBe("none");
+
+  const bandCount = await page.getByTestId("swiss-pattern-band").count();
+  expect(bandCount).toBeGreaterThanOrEqual(2);
+  await expect(
+    page.locator('#delivery-policy [data-testid="delivery-policy-swiss-underlay"]')
+  ).toHaveCount(1);
+  await expect(
+    page.locator('#contact [data-testid="contact-swiss-underlay"]')
+  ).toHaveCount(1);
 
   await page.evaluate(() => document.fonts.ready);
 

@@ -10,6 +10,18 @@ export function SiteFooter() {
 
   return (
     <footer className="w-full bg-carbon text-cream-white border-t border-carbon">
+      <div
+        data-testid="swiss-pattern-band"
+        aria-hidden="true"
+        className="w-full h-10 bg-cream-white border-b border-carbon/15"
+        style={{
+          backgroundImage: "url('/brand/pattern-swiss-grid.svg')",
+          backgroundRepeat: "repeat",
+          backgroundSize: "96px 96px",
+          backgroundPosition: "center",
+        }}
+      />
+
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2.5">

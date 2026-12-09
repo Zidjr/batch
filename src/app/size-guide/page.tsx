@@ -1,6 +1,7 @@
 "use client";
 
 import { SketchRulerIcon } from "@/components/SketchIcons";
+import { SwissPageHeader } from "@/components/SwissPattern";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 
@@ -48,18 +49,19 @@ export default function SizeGuidePage() {
 
   return (
     <main className="w-full flex-1 bg-cream-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
-        <div className="border-b border-carbon/15 pb-8 space-y-3">
-          <div className="flex items-center gap-3 text-carbon">
-            <SketchRulerIcon className="w-9 h-9" />
-            <h1 className="font-display font-black text-5xl sm:text-7xl leading-[0.86] tracking-[0.02em] uppercase">
-              {pickText(COPY.sizeGuide.heading, locale)}
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base text-press-black max-w-2xl">
-            {pickText(COPY.sizeGuide.subtitle, locale)}
-          </p>
+      <SwissPageHeader maxWidthClass="max-w-5xl">
+        <div className="flex items-center gap-3 text-carbon">
+          <SketchRulerIcon className="w-9 h-9" />
+          <h1 className="font-display font-black text-5xl sm:text-7xl leading-[0.86] tracking-[0.02em] uppercase">
+            {pickText(COPY.sizeGuide.heading, locale)}
+          </h1>
         </div>
+        <p className="text-sm sm:text-base text-press-black max-w-2xl">
+          {pickText(COPY.sizeGuide.subtitle, locale)}
+        </p>
+      </SwissPageHeader>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
 
         {/* Zip-ups — exact owner-confirmed numbers */}
         <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">

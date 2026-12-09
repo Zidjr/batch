@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ProductPhotoCarousel } from "@/components/ProductPhotoCarousel";
 import { SketchRulerIcon } from "@/components/SketchIcons";
+import { SwissDividerBand } from "@/components/SwissPattern";
 import { resolveProductGallery } from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
@@ -218,6 +219,7 @@ function ProductDetailContent() {
 export default function ProductPage() {
   return (
     <main className="w-full flex-1 bg-cream-white">
+      <SwissDividerBand />
       <Suspense
         fallback={
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16">

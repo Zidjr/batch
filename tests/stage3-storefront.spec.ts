@@ -212,6 +212,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
 
     // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and tables-only rendering (0 diagram images)
     await page.goto("/size-guide");
+    await expect(page.getByTestId("swiss-page-header")).toBeVisible();
     await expect(page.locator("main img")).toHaveCount(0);
     await expect(page.locator("main table")).toHaveCount(7);
     const mainText = await page.locator("main").innerText();
@@ -248,6 +249,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
 
     // Check /shop renders 5 real-photo products (13 images total, zero baby tees) whether connected to live Supabase or preview slots
     await page.goto("/shop");
+    await expect(page.getByTestId("swiss-page-header")).toBeVisible();
     await expect(
       page.locator('[data-testid^="product-card-"], [data-testid^="product-slot-"]')
     ).toHaveCount(5);

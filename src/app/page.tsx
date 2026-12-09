@@ -11,6 +11,10 @@ import {
   SketchProofStampIcon,
   SketchUploadIcon,
 } from "@/components/SketchIcons";
+import {
+  SwissDividerBand,
+  SwissSectionUnderlay,
+} from "@/components/SwissPattern";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { GALLERY_SLOT_IMAGES } from "@/lib/images/slots";
 import { COPY, pickText } from "@/lib/i18n/copy";
@@ -142,20 +146,7 @@ export default function HomePage() {
         id="how-it-works"
         className="relative w-full overflow-hidden border-b border-carbon/15 bg-cream-white"
       >
-        <div
-          data-testid="how-it-works-swiss-underlay"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            backgroundImage: "url('/brand/pattern-swiss-grid.svg')",
-            backgroundRepeat: "repeat",
-            backgroundSize: "96px 96px",
-            maskImage:
-              "radial-gradient(ellipse 85% 78% at 50% 55%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 92%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 85% 78% at 50% 55%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 92%)",
-          }}
-        />
+        <SwissSectionUnderlay testId="how-it-works-swiss-underlay" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
           <h2 className="inline-block font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon bg-cream-white px-4 py-2 -ms-4 mb-10 rounded-[6px]">
@@ -285,40 +276,46 @@ export default function HomePage() {
         )}
       </section>
 
+      <SwissDividerBand />
+
       {/* Delivery & Production Policy */}
       <section
         id="delivery-policy"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15 space-y-8"
+        className="relative w-full overflow-hidden border-b border-carbon/15 bg-cream-white"
       >
-        <div className="space-y-4">
-          <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
-            {pickText(COPY.deliveryPolicy.heading, locale)}
-          </h2>
-          <p className="text-sm sm:text-base text-carbon border-s-2 border-brick-red ps-4">
-            {pickText(COPY.deliveryPolicy.proofNote, locale)}
-          </p>
-        </div>
+        <SwissSectionUnderlay testId="delivery-policy-swiss-underlay" />
 
-        <ol className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
-          {COPY.deliveryPolicy.sections.map((section) => (
-            <li
-              key={section.num}
-              className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 sm:p-8 space-y-3"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-mono px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
-                  {section.num}
-                </span>
-                <h3 className="text-xl text-carbon uppercase">
-                  {pickText(section.title, locale)}
-                </h3>
-              </div>
-              <p className="text-sm sm:text-base text-press-black leading-relaxed">
-                {pickText(section.body, locale)}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+          <div className="inline-block bg-cream-white/95 border border-carbon/10 rounded-[6px] p-4 sm:p-5 space-y-4">
+            <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
+              {pickText(COPY.deliveryPolicy.heading, locale)}
+            </h2>
+            <p className="text-sm sm:text-base text-carbon border-s-2 border-brick-red ps-4">
+              {pickText(COPY.deliveryPolicy.proofNote, locale)}
+            </p>
+          </div>
+
+          <ol className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
+            {COPY.deliveryPolicy.sections.map((section) => (
+              <li
+                key={section.num}
+                className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 sm:p-8 space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-mono px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
+                    {section.num}
+                  </span>
+                  <h3 className="text-xl text-carbon uppercase">
+                    {pickText(section.title, locale)}
+                  </h3>
+                </div>
+                <p className="text-sm sm:text-base text-press-black leading-relaxed">
+                  {pickText(section.body, locale)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* FAQ */}
@@ -355,36 +352,44 @@ export default function HomePage() {
         )}
       </section>
 
+      <SwissDividerBand />
+
       {/* Contact / Start Your Batch */}
-      <section id="contact" className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          <div className="space-y-5">
-            <div className="flex items-center gap-3 text-carbon">
-              <SketchMessageIcon className="w-10 h-10" />
-              <h2 className="font-display font-black text-4xl sm:text-5xl leading-[0.88] tracking-[0.02em] uppercase">
-                {pickText(COPY.contact.heading, locale)}
-              </h2>
-            </div>
+      <section
+        id="contact"
+        className="relative w-full overflow-hidden bg-cream-white"
+      >
+        <SwissSectionUnderlay testId="contact-swiss-underlay" />
 
-            <p className="text-base text-press-black leading-relaxed max-w-md">
-              {pickText(COPY.contact.subtitle, locale)}
-            </p>
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            <div className="space-y-5 bg-cream-white/95 border border-carbon/10 rounded-[6px] p-5 sm:p-6">
+              <div className="flex items-center gap-3 text-carbon">
+                <SketchMessageIcon className="w-10 h-10" />
+                <h2 className="font-display font-black text-4xl sm:text-5xl leading-[0.88] tracking-[0.02em] uppercase">
+                  {pickText(COPY.contact.heading, locale)}
+                </h2>
+              </div>
 
-            {cleanWa ? (
-              <a
-                href={`https://wa.me/${cleanWa}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center px-7 py-3 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-sm uppercase tracking-wider hover:bg-soft-grey transition-colors"
-              >
-                {pickText(COPY.contact.whatsappCta, locale)}
-              </a>
-            ) : (
-              <p className="text-xs px-4 py-2 rounded-[100px] border border-carbon/20 inline-block text-press-black bg-soft-grey">
-                {pickText(COPY.contact.whatsappPending, locale)}
+              <p className="text-base text-press-black leading-relaxed max-w-md">
+                {pickText(COPY.contact.subtitle, locale)}
               </p>
-            )}
-          </div>
+
+              {cleanWa ? (
+                <a
+                  href={`https://wa.me/${cleanWa}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-7 py-3 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-sm uppercase tracking-wider hover:bg-soft-grey transition-colors"
+                >
+                  {pickText(COPY.contact.whatsappCta, locale)}
+                </a>
+              ) : (
+                <p className="text-xs px-4 py-2 rounded-[100px] border border-carbon/20 inline-block text-press-black bg-soft-grey">
+                  {pickText(COPY.contact.whatsappPending, locale)}
+                </p>
+              )}
+            </div>
 
           <form
             onSubmit={handleContactSubmit}
@@ -467,6 +472,7 @@ export default function HomePage() {
                 : pickText(COPY.contact.submit, locale)}
             </button>
           </form>
+          </div>
         </div>
       </section>
     </main>

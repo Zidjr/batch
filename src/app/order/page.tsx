@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SketchUploadIcon } from "@/components/SketchIcons";
+import { SwissPageHeader } from "@/components/SwissPattern";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -188,8 +189,8 @@ function OrderFormContent() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-      <div className="border-b border-carbon/15 pb-6 space-y-2">
+    <>
+      <SwissPageHeader maxWidthClass="max-w-4xl">
         <div className="flex items-center gap-3 text-carbon">
           <SketchUploadIcon className="w-8 h-8" />
           <h1 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase">
@@ -199,7 +200,9 @@ function OrderFormContent() {
         <p className="text-sm sm:text-base text-press-black max-w-2xl">
           {pickText(COPY.order.subtitle, locale)}
         </p>
-      </div>
+      </SwissPageHeader>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
 
       {!configured && (
         <div className="bg-soft-grey rounded-[6px] border border-carbon/20 p-4 text-xs text-press-black">
@@ -518,7 +521,8 @@ function OrderFormContent() {
             : pickText(COPY.order.submit, locale)}
         </button>
       </form>
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SketchUploadIcon } from "@/components/SketchIcons";
+import { SwissPageHeader } from "@/components/SwissPattern";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { trackOrderByCodeAndPhone, type TrackedOrderBundle } from "@/lib/supabase/orders";
@@ -102,8 +103,8 @@ function CheckoutContent() {
   const hasInstaPayConfigured = Boolean(settings.handle || settings.number);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-      <div className="border-b border-carbon/15 pb-6 space-y-3">
+    <>
+      <SwissPageHeader maxWidthClass="max-w-4xl">
         <span className="inline-block px-4 py-1 rounded-[100px] border border-carbon/30 bg-soft-grey text-xs uppercase tracking-wider text-carbon">
           {pickText(COPY.checkout.onlyMethodBadge, locale)}
         </span>
@@ -116,7 +117,9 @@ function CheckoutContent() {
         <p className="text-sm sm:text-base text-press-black max-w-2xl">
           {pickText(COPY.checkout.subtitle, locale)}
         </p>
-      </div>
+      </SwissPageHeader>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
 
       {/* Admin-editable InstaPay details from settings */}
       <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-3">
@@ -288,7 +291,8 @@ function CheckoutContent() {
           </form>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
