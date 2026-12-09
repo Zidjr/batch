@@ -92,6 +92,34 @@ export const COPY = {
       en: "Real drop & bazaar photography loaded above — custom gallery uploads from Admin appear here once published.",
       ar: "صور البازار والدفعات الحقيقية أعلاه — تظهر الصور الإضافية من لوحة الإدارة فور نشرها.",
     },
+    featuredBatch: {
+      badge: {
+        en: "BATCH 01 · 3 PHOTOS",
+        ar: "الدفعة 01 · 3 صور",
+      },
+      title: {
+        en: "YCM × BROKE MILLIONAIRES BAZAAR",
+        ar: "بازار YCM × BROKE MILLIONAIRES",
+      },
+      description: {
+        en: "Our first Cairo bazaar drop under the canopy — striped shirts on the rack by day and night stall recap with @brokemillionaires.club.",
+        ar: "أول مشاركة بازار في القاهرة تحت المظلة — عرض القمصان المخططة نهاراً وملخص ركن الليل بالتعاون مع @brokemillionaires.club.",
+      },
+      photoAlts: [
+        {
+          en: "YCM bazaar stall outdoors under the canopy with striped shirts on display.",
+          ar: "ركن YCM في البازار بالهواء الطلق مع القمصان المخططة.",
+        },
+        {
+          en: "First bazaar recap — thank you @brokemillionaires.club for the night stall drop.",
+          ar: "ملخص أول بازار — شكرًا @brokemillionaires.club على ليلة البازار.",
+        },
+        {
+          en: "Bazaar rack in daylight with striped shirts (courtesy @brokemillionaires.club).",
+          ar: "عرض القمصان المخططة في البازار نهاراً بالتعاون مع @brokemillionaires.club.",
+        },
+      ],
+    },
     slotCaptions: [
       {
         en: "YCM bazaar stall outdoors under the canopy with striped shirts on display.",

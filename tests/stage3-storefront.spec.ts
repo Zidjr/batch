@@ -145,14 +145,17 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await page.goto("/");
 
     await expect(page.locator("#gallery")).toContainText("Broke Millionaires");
-    await expect(page.locator("#gallery img")).toHaveCount(7);
+    await expect(page.getByTestId("past-batch-entry")).toHaveCount(1);
+    await expect(page.locator("#gallery img")).toHaveCount(3);
     await expect(page.locator("#delivery-policy img")).toHaveCount(0);
     const gallerySrcs = await page
       .locator("#gallery img")
       .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
-    for (const src of gallerySrcs) {
-      expect(src).toMatch(/\.jpg$/);
-    }
+    expect(gallerySrcs.map((s) => new URL(s).pathname)).toEqual([
+      "/images/gallery/batch-01.jpg",
+      "/images/gallery/batch-02.jpg",
+      "/images/gallery/batch-04.jpg",
+    ]);
     const policyText = await page.locator("#delivery-policy").innerText();
     expect(policyText).toContain("DELIVERY & PRODUCTION POLICY");
     expect(policyText).toContain(

@@ -27,6 +27,12 @@ const STEP_ICONS = [
   SketchBoxIcon,
 ];
 
+const KEPT_BAZAAR_PHOTOS = [
+  "/images/gallery/batch-01.jpg",
+  "/images/gallery/batch-02.jpg",
+  "/images/gallery/batch-04.jpg",
+] as const;
+
 export default function HomePage() {
   const { locale } = useLocale();
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
@@ -199,34 +205,48 @@ export default function HomePage() {
 
         {gallery.length === 0 ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {GALLERY_SLOT_IMAGES.map((src, idx) => {
-                const caption =
-                  COPY.gallery.slotCaptions[
-                    idx % COPY.gallery.slotCaptions.length
-                  ];
-                return (
-                  <figure
-                    key={src}
-                    data-testid={`gallery-slot-${idx + 1}`}
-                    className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
-                  >
-                    <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15">
+            <article
+              data-testid="past-batch-entry"
+              className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
+            >
+              <div className="p-5 sm:p-6 border-b border-carbon/15 space-y-2">
+                <span className="inline-block text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
+                  {pickText(COPY.gallery.featuredBatch.badge, locale)}
+                </span>
+                <h3 className="font-display font-black text-2xl sm:text-3xl tracking-[0.02em] uppercase text-carbon">
+                  {pickText(COPY.gallery.featuredBatch.title, locale)}
+                </h3>
+                <p className="text-sm text-press-black max-w-2xl leading-relaxed">
+                  {pickText(COPY.gallery.featuredBatch.description, locale)}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-6">
+                {KEPT_BAZAAR_PHOTOS.map((src, idx) => {
+                  const photoSrc = GALLERY_SLOT_IMAGES.includes(src)
+                    ? src
+                    : GALLERY_SLOT_IMAGES[idx] ?? src;
+                  const altText = pickText(
+                    COPY.gallery.featuredBatch.photoAlts[idx],
+                    locale
+                  );
+                  return (
+                    <div
+                      key={photoSrc}
+                      className="relative w-full aspect-[4/5] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden"
+                    >
                       <Image
-                        src={src}
-                        alt={pickText(caption, locale)}
+                        src={photoSrc}
+                        alt={altText}
                         fill
                         unoptimized
                         className="object-cover object-top"
                       />
                     </div>
-                    <figcaption className="p-4 text-xs sm:text-sm text-press-black">
-                      {pickText(caption, locale)}
-                    </figcaption>
-                  </figure>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            </article>
             <p className="text-xs font-mono text-press-black/75">
               {pickText(COPY.gallery.empty, locale)}
             </p>
