@@ -10,7 +10,13 @@ Bilingual (Arabic + English, RTL) bespoke senior-merch hoodie/T-shirt store in C
 - Brief & tokens: `docs/BATCH-BRIEF.md` (source copy: `batch-build-brief.md`)
 - Brand identity, logo rules & Flow prompts: `docs/BRAND-IDENTITY.md` (vectors in `assets/brand/` & `public/brand/`)
 - Stages & prompt pack: `docs/STAGES.md`, `batch-workflow-prompt-pack.md`
-- Rules: `.agents/rules/supabase.md`, `.agents/rules/verification.md`
+- Rules: `.agents/rules/supabase.md`, `.agents/rules/verification.md`, `.agents/rules/agent-os-standards.md`
+
+## Agent OS Standards (follow on EVERY task)
+This project uses Builder Methods Agent OS v3. Project standards live in `agent-os/standards/` (index: `agent-os/standards/index.yml`).
+- **Before planning or coding, read `agent-os/standards/index.yml`, then read every standard whose description matches the task** (always read `global/*` and `business/*`; read `frontend/*`, `database/*`, `testing/*`, `deployment/*` when touching those areas).
+- Standards are binding like NON-NEGOTIABLES below. If a task conflicts with a standard, stop and ask instead of overriding it.
+- Agent OS commands (`.claude/commands/agent-os/`): `discover-standards`, `index-standards`, `inject-standards`, `shape-spec`, `plan-product`. After adding/changing a standard, update `index.yml` in the same commit.
 
 ## NON-NEGOTIABLES
 - No mock/seed/placeholder products, prices, orders or users in production code paths.

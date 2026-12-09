@@ -1,0 +1,39 @@
+# Agent OS Standards Index
+
+global:
+  tech-stack:
+    description: Fixed stack (Next.js App Router, TypeScript, Tailwind v4, Supabase), @/ imports, commands, and the no-new-deps rule
+  secrets-and-env:
+    description: Which env vars may be NEXT_PUBLIC_, service-role key rules, .env.example, pre-commit secret scan
+
+database:
+  rls-and-migrations:
+    description: RLS on every table, no permissive policies, narrow grants, migrations-only, customer RPCs by code+phone, private buckets
+  server-checked-admin:
+    description: Admin role verified server-side (verifyAdminSession, is_admin, RPCs), never user_metadata or browser flags
+
+business:
+  payments-instapay-only:
+    description: InstaPay is the only payment method; receipt upload is evidence only; only admin sets paid
+  proof-approval-gate:
+    description: No production or delivery before customer approves the design proof, enforced by DB trigger and RPCs
+  catalogue-and-content:
+    description: Live Supabase catalogue, no hardcoded products or prices, owner-confirmed data, size tables, policy text, placeholder rules
+
+frontend:
+  design-system:
+    description: Batch palette, 6px cards and pill buttons, no shadows, Swiss pattern components everywhere, single first-drop hero video
+  typography:
+    description: Obviously for wordmark and headlines, Anton for everything else, no other font families
+  i18n-bilingual-rtl:
+    description: EN and AR stored fields, copy.ts with pickText, LocaleContext, RTL via logical Tailwind utilities
+  images-and-media:
+    description: sync-images pipeline, numbered multi-photo files, curation in slots.ts, byte-exact hero video, no deleting files to hide them
+
+testing:
+  verification:
+    description: build/lint/Playwright per stage, two-role positive and negative proof, live mobile+desktop verification, cache notes
+
+deployment:
+  github-pages-static-export:
+    description: Static export to GitHub Pages at batch.abdullahzidan.me, CI flow, query-string params, repo isolation from batch-valiente

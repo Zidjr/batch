@@ -1,0 +1,10 @@
+# Batch Design System (Flying Papers poster style)
+
+- **Palette (Tailwind tokens in `globals.css`):** `brick-red #e82c2a` (accent — outlined actions/links/labels only, **never a filled primary CTA**), `carbon #121212` (footer, hero scrim base, inverse panels), `press-black #212529` (body text), `soft-grey #f2f2f2` (card surfaces), `cream-white #ffffff` (page canvas). No other brand colours; never the Flying Papers violet.
+- **Shapes:** cards `rounded-[6px]`, buttons/tags/pills `rounded-[100px]`. Borders (`border-carbon/15`) do the work — **no drop shadows, no gradients** (the only gradient allowed is a mask-image edge fade on Swiss underlays).
+- **Buttons:** outlined pill — `border-2 border-brick-red text-brick-red bg-cream-white uppercase tracking-wider`. Secondary: `border border-carbon/25 text-carbon`.
+- **Icons:** hand-drawn monoline sketch SVGs in `src/components/SketchIcons.tsx` (stroke `currentColor`, ~1.75). No icon fonts, no photography for icons.
+- **Swiss pattern is core identity:** use `SwissSectionUnderlay` (opacity-75 grid underlay), `SwissDividerBand`, and `SwissPageHeader` from `src/components/SwissPattern.tsx` — on the landing sections, **every** subpage header (shop, order, sizes, track, size-guide, checkout) and the footer. Keep it clearly visible; put opaque `bg-cream-white`/`bg-soft-grey` plates under any text. `pattern-swiss-grid.svg` / `pattern-swiss-batch.svg` / logo vectors live in `public/brand/` (sources in `assets/brand/`). The hero does NOT use the pattern.
+- **Hero:** exactly one muted autoplay looping inline video of the **original, unmodified** `public/videos/first-drop.mp4` (1,044,840 bytes, 720×1280 — never re-encode/crop/resize), poster = a frame from that same video (`first-drop-poster.jpg`, never a bazaar photo), `object-cover`, no play button/controls/carousel, flat `bg-carbon/45` scrim, white text with **no white box** behind the tagline.
+- **Mobile first:** no horizontal overflow at 390×844 on every public route (tested).
+- Brand identity reference: `docs/BRAND-IDENTITY.md`. The Valiente restyle lives in a separate repo (`Zidjr/batch-valiente`) — never mix its tokens into this project.
