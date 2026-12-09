@@ -207,27 +207,10 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and all 7 diagram images
+    // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and tables-only rendering (0 diagram images)
     await page.goto("/size-guide");
-    await expect(page.locator("main img")).toHaveCount(7);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const sizeGuideBroken = await page.evaluate(async () => {
-      const imgs = Array.from(document.querySelectorAll("img"));
-      await Promise.all(
-        imgs.map((img) =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise((res) => {
-                img.addEventListener("load", res, { once: true });
-                img.addEventListener("error", res, { once: true });
-              })
-        )
-      );
-      return imgs
-        .filter((img) => !img.complete || img.naturalWidth === 0)
-        .map((img) => img.src);
-    });
-    expect(sizeGuideBroken).toEqual([]);
+    await expect(page.locator("main img")).toHaveCount(0);
+    await expect(page.locator("main table")).toHaveCount(7);
     const mainText = await page.locator("main").innerText();
     // Zip-ups
     expect(mainText).toContain("65");
