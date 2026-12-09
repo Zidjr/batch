@@ -182,6 +182,51 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
           return;
         }
 
+        if (pathname.endsWith("/rest/v1/order_items")) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify(
+              currentRole === "admin"
+                ? [
+                    {
+                      id: "item-1",
+                      order_id: "ord-paid",
+                      product_id: "prod-1",
+                      variant_id: null,
+                      size: "M",
+                      qty: 2,
+                      unit_price_egp: 550,
+                    },
+                  ]
+                : []
+            ),
+          });
+          return;
+        }
+
+        if (pathname.endsWith("/rest/v1/size_entries")) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify(
+              currentRole === "admin"
+                ? [
+                    {
+                      id: "sz-1",
+                      order_id: "ord-paid",
+                      name: "Salma",
+                      size: "M",
+                      qty: 2,
+                      created_at: new Date().toISOString(),
+                    },
+                  ]
+                : []
+            ),
+          });
+          return;
+        }
+
         if (pathname.endsWith("/rest/v1/orders")) {
           await route.fulfill({
             status: 200,
@@ -371,6 +416,35 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
       // Export Orders CSV
       await page.getByTestId("export-orders-csv").click();
       await expect(page.getByTestId("exported-csv-preview")).toContainText("BCH-8001PD");
+
+      // Print Invoice preview & window.print() trigger
+      await page.evaluate(() => {
+        (window as unknown as { __printCalled?: number }).__printCalled = 0;
+        window.print = () => {
+          (window as unknown as { __printCalled: number }).__printCalled += 1;
+        };
+      });
+      await page.getByTestId("print-invoice-BCH-8001PD").click();
+      const invoiceModal = page.getByTestId("invoice-preview-modal");
+      await expect(invoiceModal).toBeVisible();
+      await expect(invoiceModal).toContainText("BATCH");
+      await expect(page.getByTestId("invoice-order-code")).toHaveText("BCH-8001PD");
+      await expect(invoiceModal).toContainText("Paid Student");
+      await expect(invoiceModal).toContainText("Cairo University");
+      await expect(invoiceModal).toContainText("Brown-white Ringer T-shirt");
+      await expect(invoiceModal).toContainText("M: 2");
+      await expect(invoiceModal).toContainText("Salma");
+      await expect(page.getByTestId("invoice-total")).toHaveText("LE 1100");
+      await expect(page.getByTestId("invoice-deposit")).toHaveText("LE 550");
+      await expect(page.getByTestId("invoice-balance")).toHaveText("LE 550");
+      await expect(page.getByTestId("invoice-paid-status")).toContainText("Paid (Confirmed)");
+      await page.getByTestId("invoice-trigger-print").click();
+      const printCount = await page.evaluate(
+        () => (window as unknown as { __printCalled: number }).__printCalled
+      );
+      expect(printCount).toBe(1);
+      await page.getByTestId("invoice-close-btn").click();
+      await expect(invoiceModal).toHaveCount(0);
 
       // 2. Products CRUD: Create -> verify on /shop -> Edit price -> verify on /shop -> Delete -> gone from /shop while orders remain
       await page.getByTestId("admin-tab-products").click();

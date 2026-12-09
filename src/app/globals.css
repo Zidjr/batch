@@ -19,3 +19,35 @@ body {
   background-color: var(--color-cream-white);
   color: var(--color-press-black);
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body[data-printing-invoice="true"] header,
+  body[data-printing-invoice="true"] footer,
+  body[data-printing-invoice="true"] [data-invoice-hide-print="true"] {
+    display: none !important;
+  }
+
+  body[data-printing-invoice="true"] [data-invoice-overlay="true"] {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  body[data-printing-invoice="true"] [data-invoice-sheet="true"] {
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

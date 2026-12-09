@@ -38,6 +38,7 @@ interface AdminOrdersTabProps {
     orderId: string,
     nextStatus: OrderStatus
   ) => Promise<void>;
+  onPrintInvoice: (order: AdminOrderWithReceipt) => void;
 }
 
 export function AdminOrdersTab({
@@ -48,6 +49,7 @@ export function AdminOrdersTab({
   onConfirmPaid,
   onSendProof,
   onTransitionStatus,
+  onPrintInvoice,
 }: AdminOrdersTabProps) {
   const [search, setSearch] = useState("");
   const [quickBucket, setQuickBucket] = useState<QuickBucket>("all");
@@ -320,6 +322,14 @@ export function AdminOrdersTab({
                           View Customer Design
                         </a>
                       )}
+                      <button
+                        type="button"
+                        data-testid={`print-invoice-${order.code}`}
+                        onClick={() => onPrintInvoice(order)}
+                        className="px-3.5 py-1 rounded-[100px] border-2 border-brick-red bg-cream-white text-[11px] uppercase tracking-wider text-brick-red cursor-pointer hover:bg-soft-grey"
+                      >
+                        Print Invoice
+                      </button>
                       <button
                         type="button"
                         onClick={() =>

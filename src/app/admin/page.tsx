@@ -3,14 +3,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AdminGate } from "@/components/AdminGate";
 import { AdminContentTab } from "@/components/admin/AdminContentTab";
+import { AdminInvoiceModal } from "@/components/admin/AdminInvoiceModal";
 import { AdminMessagesTab } from "@/components/admin/AdminMessagesTab";
 import { AdminOrdersTab } from "@/components/admin/AdminOrdersTab";
 import { AdminProductsTab } from "@/components/admin/AdminProductsTab";
 import { AdminSettingsTab } from "@/components/admin/AdminSettingsTab";
+import { fetchAdminProducts } from "@/lib/supabase/admin-crud";
 import {
   adminConfirmPayment,
   fetchAdminOrdersWithReceipts,
+  fetchInstaPaySettings,
   type AdminOrderWithReceipt,
+  type InstaPaySettings,
 } from "@/lib/supabase/payments";
 import {
   adminTransitionOrderStatus,
@@ -29,6 +33,11 @@ function AdminControlRoom({
 }) {
   const [activeTab, setActiveTab] = useState<AdminTab>("orders");
   const [orders, setOrders] = useState<AdminOrderWithReceipt[]>([]);
+  const [productNames, setProductNames] = useState<Record<string, string>>({});
+  const [instapaySettings, setInstapaySettings] =
+    useState<InstaPaySettings | null>(null);
+  const [invoiceOrder, setInvoiceOrder] =
+    useState<AdminOrderWithReceipt | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [proofGateError, setProofGateError] = useState<string | null>(null);
@@ -36,7 +45,11 @@ function AdminControlRoom({
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
-    const res = await fetchAdminOrdersWithReceipts();
+    const [res, prodRes, ipRes] = await Promise.all([
+      fetchAdminOrdersWithReceipts(),
+      fetchAdminProducts(),
+      fetchInstaPaySettings(),
+    ]);
     setLoading(false);
     if (res.error) {
       setError(res.error);
@@ -44,6 +57,12 @@ function AdminControlRoom({
     }
     setError(null);
     setOrders(res.data);
+    const nameMap: Record<string, string> = {};
+    for (const p of prodRes.data) {
+      nameMap[p.id] = p.name_en;
+    }
+    setProductNames(nameMap);
+    setInstapaySettings(ipRes.data);
   }, []);
 
   useEffect(() => {
@@ -116,7 +135,10 @@ function AdminControlRoom({
 
   return (
     <main className="w-full flex-1 bg-cream-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+      <div
+        data-invoice-hide-print="true"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-carbon/15 pb-6">
           <div className="space-y-1">
             <p className="text-xs uppercase tracking-widest text-press-black">
@@ -245,6 +267,7 @@ function AdminControlRoom({
             onConfirmPaid={handleConfirmPaid}
             onSendProof={handleSendProof}
             onTransitionStatus={handleTransitionStatus}
+            onPrintInvoice={(order) => setInvoiceOrder(order)}
           />
         )}
         {activeTab === "products" && <AdminProductsTab />}
@@ -252,6 +275,15 @@ function AdminControlRoom({
         {activeTab === "content" && <AdminContentTab />}
         {activeTab === "settings" && <AdminSettingsTab />}
       </div>
+
+      {invoiceOrder && (
+        <AdminInvoiceModal
+          order={invoiceOrder}
+          productNames={productNames}
+          instapay={instapaySettings}
+          onClose={() => setInvoiceOrder(null)}
+        />
+      )}
     </main>
   );
 }
