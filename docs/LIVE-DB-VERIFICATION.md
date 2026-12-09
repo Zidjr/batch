@@ -2,7 +2,7 @@
 
 **Current status:** **PENDING (awaiting owner Supabase project URL + `anon` key and applying `supabase/migrations/0001_schema.sql`, `0002_rls_and_gates.sql`, `0003_storage_buckets.sql`, plus `supabase/functions/admin-guard`).**
 
-Static & intercepted Playwright checks pass locally across `tests/stage2-rls-static.spec.ts`, `tests/stage3-storefront.spec.ts`, and `tests/stage4-auth.spec.ts`.
+Static & intercepted Playwright checks pass locally across `tests/stage2-rls-static.spec.ts`, `tests/stage3-storefront.spec.ts`, `tests/stage4-auth.spec.ts`, and `tests/stage5-orders.spec.ts`.
 
 ## Pending Live Checks (run as soon as real Supabase credentials are added)
 
@@ -38,3 +38,4 @@ Static & intercepted Playwright checks pass locally across `tests/stage2-rls-sta
 | Seed inserts exactly 5 starter products (`550/550/600/350/350`) | Static: PASS / Live: **PENDING** | Run `scripts/seed-catalogue.ts` |
 | Stage 3 `/shop` renders 5 products & reflects DB price edit | Intercepted: PASS / Live: **PENDING** | Edit price in Supabase Table Editor and refresh `/shop` |
 | Stage 4 Admin login, `/admin` gate, `/403`, and non-admin RPC 403 on deployed URL | Intercepted: PASS / Live: **PENDING** | Run `scripts/verify-stage4-live.mjs` + test login/logout on `https://batch.abdullahzidan.me/admin` |
+| Stage 5 Order + size entries persist across reload & dev-server restart in Supabase | Intercepted: PASS / Live: **PENDING** | Place live order, inspect Supabase Table Editor, restart server, reload `/sizes` & `/track` |

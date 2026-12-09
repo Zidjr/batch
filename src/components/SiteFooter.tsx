@@ -33,6 +33,15 @@ export function SiteFooter() {
           <Link href="/shop" className="hover:text-brick-red transition-colors">
             {pickText(COPY.nav.shop, locale)}
           </Link>
+          <Link href="/order" className="hover:text-brick-red transition-colors">
+            {pickText(COPY.nav.order, locale)}
+          </Link>
+          <Link href="/sizes" className="hover:text-brick-red transition-colors">
+            {pickText(COPY.nav.sizes, locale)}
+          </Link>
+          <Link href="/track" className="hover:text-brick-red transition-colors">
+            {pickText(COPY.nav.track, locale)}
+          </Link>
           <Link
             href="/size-guide"
             className="hover:text-brick-red transition-colors"

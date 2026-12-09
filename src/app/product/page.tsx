@@ -178,19 +178,21 @@ function ProductDetailContent() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/order?product=${encodeURIComponent(product.slug)}`}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider hover:bg-soft-grey transition-colors"
+            >
+              {pickText(COPY.product.startBatchCta, locale)}
+            </Link>
             <Link
               href="/size-guide"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[100px] border-2 border-brick-red text-brick-red text-xs uppercase tracking-wider hover:bg-soft-grey transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[100px] border border-carbon/25 text-carbon text-xs uppercase tracking-wider hover:border-brick-red hover:text-brick-red transition-colors"
             >
               <SketchRulerIcon className="w-4 h-4" />
               {pickText(COPY.product.sizeGuideLink, locale)}
             </Link>
           </div>
-
-          <p className="text-xs text-press-black/75">
-            {pickText(COPY.product.bespokeNote, locale)}
-          </p>
         </div>
       </div>
     </div>
