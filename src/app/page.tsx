@@ -84,29 +84,41 @@ export default function HomePage() {
 
   return (
     <main className="w-full bg-cream-white">
-      {/* Hero — Flying Papers poster style on simple Swiss grid */}
-      <section
-        className="w-full border-b border-carbon/15 px-4 sm:px-6 py-16 sm:py-24"
-        style={{
-          backgroundImage: "url('/brand/pattern-swiss-grid.svg')",
-          backgroundRepeat: "repeat",
-          backgroundSize: "96px 96px",
-        }}
-      >
-        <div className="max-w-5xl mx-auto flex flex-col items-center text-center gap-6">
+      {/* Hero — Flying Papers poster style over full-bleed first-drop video */}
+      <section className="relative w-full overflow-hidden border-b border-carbon/15 bg-carbon px-4 sm:px-6 py-16 sm:py-24">
+        <video
+          data-testid="hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/images/gallery/batch-01.jpg"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        >
+          <source src="/videos/first-drop.mp4" type="video/mp4" />
+        </video>
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-carbon/45 pointer-events-none"
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center text-center gap-6">
           <p className="text-xs tracking-widest uppercase text-press-black px-4 py-1.5 rounded-[100px] border border-carbon/25 bg-cream-white">
             {pickText(COPY.hero.eyebrow, locale)}
           </p>
 
-          <h1 className="font-display font-black text-[clamp(4.5rem,18vw,13rem)] leading-[0.84] tracking-[0.02em] uppercase text-carbon select-none">
+          <h1 className="font-display font-black text-[clamp(4.5rem,18vw,13rem)] leading-[0.84] tracking-[0.02em] uppercase text-cream-white select-none">
             {pickText(COPY.hero.headline, locale)}
           </h1>
 
-          <div className="flex items-center justify-center text-carbon">
+          <div className="flex items-center justify-center text-cream-white">
             <SketchHoodieIcon className="w-16 h-16" />
           </div>
 
-          <p className="text-base sm:text-lg text-press-black max-w-xl leading-relaxed bg-cream-white/90 px-3 py-1 rounded-[6px]">
+          <p className="text-base sm:text-lg text-press-black max-w-xl leading-relaxed bg-cream-white/95 px-4 py-1.5 rounded-[6px]">
             {pickText(COPY.hero.subhead, locale)}
           </p>
 

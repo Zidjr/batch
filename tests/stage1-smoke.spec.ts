@@ -21,9 +21,34 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
 
   const heading = page.getByRole("heading", { name: /^BATCH$/ });
   await expect(heading).toBeVisible();
+  await expect(page.getByText(/CAIRO SENIOR DROPS/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Explore Blanks/i })).toBeVisible();
   await expect(
     page.locator('img[src*="batch-logo-primary.svg"]')
   ).toHaveCount(0);
+
+  const heroVideo = page.getByTestId("hero-video");
+  await expect(heroVideo).toBeVisible();
+  const videoProps = await heroVideo.evaluate((el) => {
+    const v = el as HTMLVideoElement;
+    const style = getComputedStyle(v);
+    return {
+      muted: v.muted,
+      autoplay: v.autoplay,
+      loop: v.loop,
+      playsInline: v.playsInline,
+      objectFit: style.objectFit,
+      objectPosition: style.objectPosition,
+      sourceSrc: v.querySelector("source")?.getAttribute("src") ?? "",
+    };
+  });
+  expect(videoProps.muted).toBe(true);
+  expect(videoProps.autoplay).toBe(true);
+  expect(videoProps.loop).toBe(true);
+  expect(videoProps.playsInline).toBe(true);
+  expect(videoProps.objectFit).toBe("cover");
+  expect(videoProps.objectPosition).toBe("50% 50%");
+  expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4");
 
   await page.evaluate(() => document.fonts.ready);
 
@@ -62,6 +87,7 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
     "/site.webmanifest",
     "/brand/pattern-swiss-grid.svg",
     "/brand/pattern-swiss-batch.svg",
+    "/videos/first-drop.mp4",
   ];
   for (const assetPath of assetPaths) {
     const res = await request.get(assetPath);
