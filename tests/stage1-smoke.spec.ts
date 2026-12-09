@@ -29,26 +29,49 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
 
   const heroVideo = page.getByTestId("hero-video");
   await expect(heroVideo).toBeVisible();
+  await page.waitForTimeout(400);
   const videoProps = await heroVideo.evaluate((el) => {
     const v = el as HTMLVideoElement;
     const style = getComputedStyle(v);
+    const sec = v.closest("section");
     return {
       muted: v.muted,
       autoplay: v.autoplay,
       loop: v.loop,
       playsInline: v.playsInline,
+      controls: v.controls,
+      paused: v.paused,
+      currentTime: v.currentTime,
       objectFit: style.objectFit,
       objectPosition: style.objectPosition,
+      srcAttr: v.getAttribute("src") ?? "",
       sourceSrc: v.querySelector("source")?.getAttribute("src") ?? "",
+      buttonCountInHero: sec ? sec.querySelectorAll("button").length : -1,
     };
   });
   expect(videoProps.muted).toBe(true);
   expect(videoProps.autoplay).toBe(true);
   expect(videoProps.loop).toBe(true);
   expect(videoProps.playsInline).toBe(true);
+  expect(videoProps.controls).toBe(false);
+  expect(videoProps.buttonCountInHero).toBe(0);
+  expect(videoProps.paused).toBe(false);
   expect(videoProps.objectFit).toBe("cover");
   expect(videoProps.objectPosition).toBe("50% 50%");
+  expect(videoProps.srcAttr).toBe("/videos/first-drop.mp4");
   expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4");
+
+  const tagline = page.getByTestId("hero-tagline");
+  await expect(tagline).toBeVisible();
+  const taglineStyle = await tagline.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      color: s.color,
+      backgroundColor: s.backgroundColor,
+    };
+  });
+  expect(taglineStyle.color).toBe("rgb(255, 255, 255)");
+  expect(taglineStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
 
   const heroSectionBg = await heroVideo.evaluate((el) => {
     const sec = el.closest("section");

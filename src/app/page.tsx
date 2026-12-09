@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -44,6 +44,7 @@ export default function HomePage() {
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [configured, setConfigured] = useState(false);
 
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [messageText, setMessageText] = useState("");
@@ -64,6 +65,30 @@ export default function HomePage() {
     });
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
+    const startPlayback = () => {
+      void video.play().catch(() => {
+        // Browsers may defer until enough media data buffers
+      });
+    };
+
+    startPlayback();
+    video.addEventListener("canplay", startPlayback);
+    return () => {
+      video.removeEventListener("canplay", startPlayback);
     };
   }, []);
 
@@ -97,11 +122,16 @@ export default function HomePage() {
       {/* Hero — Flying Papers poster style over full-bleed first-drop video */}
       <section className="relative w-full overflow-hidden border-b border-carbon/15 bg-carbon px-4 sm:px-6 py-16 sm:py-24">
         <video
+          ref={heroVideoRef}
           data-testid="hero-video"
+          src="/videos/first-drop.mp4"
           autoPlay
           muted
           loop
           playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
           preload="auto"
           poster="/images/gallery/batch-01.jpg"
           aria-hidden="true"
@@ -128,7 +158,10 @@ export default function HomePage() {
             <SketchHoodieIcon className="w-16 h-16" />
           </div>
 
-          <p className="text-base sm:text-lg text-press-black max-w-xl leading-relaxed bg-cream-white/95 px-4 py-1.5 rounded-[6px]">
+          <p
+            data-testid="hero-tagline"
+            className="text-base sm:text-lg text-cream-white max-w-xl leading-relaxed"
+          >
             {pickText(COPY.hero.subhead, locale)}
           </p>
 
