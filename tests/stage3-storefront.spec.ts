@@ -155,6 +155,9 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     }
     const policyText = await page.locator("#delivery-policy").innerText();
     expect(policyText).toContain("DELIVERY & PRODUCTION POLICY");
+    expect(policyText).toContain(
+      "Production starts only after the customer approves the design proof."
+    );
     expect(policyText).toContain("DELIVERY TIME");
     expect(policyText).toContain(
       "Orders are delivered within 3-5 working days. Pre-orders are delivered within 7-10 working days. Shipping is available across Cairo, Giza, October & New Cairo."
@@ -162,6 +165,14 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     expect(policyText).toContain("CANCELLATIONS");
     expect(policyText).toContain(
       "In order to change or cancel your order, you need to contact us as soon as possible since all dispatched orders are not subjected to change or cancellation."
+    );
+    expect(policyText).toContain("REFUND POLICY");
+    expect(policyText).toContain(
+      "You may request a refund within 7 days of receiving your order. To be eligible for a refund, the item must be unused, in its original packaging, in the same condition that you received it. Refunds will be processed after we receive and inspect the returned item. Shipping fees (if any) are non-refundable."
+    );
+    expect(policyText).toContain("RETURN & EXCHANGE POLICY");
+    expect(policyText).toContain(
+      "You may request a return or exchange within 2 days of receiving your order. Items must be in their original condition, unworn, and with all tags attached. Returns or exchanges are only accepted if the request is made within the 2-day window. Customers are responsible for return shipping unless the item is defective or the wrong product was sent."
     );
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

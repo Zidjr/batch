@@ -241,9 +241,14 @@ export default function HomePage() {
         id="delivery-policy"
         className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15 space-y-8"
       >
-        <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
-          {pickText(COPY.deliveryPolicy.heading, locale)}
-        </h2>
+        <div className="space-y-4">
+          <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
+            {pickText(COPY.deliveryPolicy.heading, locale)}
+          </h2>
+          <p className="text-sm sm:text-base text-carbon border-s-2 border-brick-red ps-4">
+            {pickText(COPY.deliveryPolicy.proofNote, locale)}
+          </p>
+        </div>
 
         <ol className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
           {COPY.deliveryPolicy.sections.map((section) => (

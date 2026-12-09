@@ -128,6 +128,10 @@ export const COPY = {
       en: "DELIVERY & PRODUCTION POLICY",
       ar: "سياسة التسليم والإنتاج",
     },
+    proofNote: {
+      en: "Production starts only after the customer approves the design proof.",
+      ar: "يبدأ الإنتاج فقط بعد اعتماد العميل لبروفة التصميم.",
+    },
     sections: [
       {
         num: "01",
@@ -143,6 +147,25 @@ export const COPY = {
         body: {
           en: "In order to change or cancel your order, you need to contact us as soon as possible since all dispatched orders are not subjected to change or cancellation.",
           ar: "لتعديل أو إلغاء طلبك، يرجى التواصل معنا في أقرب وقت ممكن، حيث أن جميع الطلبات التي تم شحنها غير قابلة للتعديل أو الإلغاء.",
+        },
+      },
+      {
+        num: "03",
+        title: { en: "REFUND POLICY", ar: "سياسة الاسترداد" },
+        body: {
+          en: "You may request a refund within 7 days of receiving your order. To be eligible for a refund, the item must be unused, in its original packaging, in the same condition that you received it. Refunds will be processed after we receive and inspect the returned item. Shipping fees (if any) are non-refundable.",
+          ar: "يمكنك طلب استرداد المبلغ خلال 7 أيام من استلام طلبك. ليكون المنتج مؤهلاً للاسترداد، يجب أن يكون غير مستخدم وفي عبوته الأصلية وبنفس الحالة التي استلمته بها. تتم معالجة المبالغ المستردة بعد استلام المنتج المرتجع وفحصه. رسوم الشحن (إن وجدت) غير قابلة للاسترداد.",
+        },
+      },
+      {
+        num: "04",
+        title: {
+          en: "RETURN & EXCHANGE POLICY",
+          ar: "سياسة الاستبدال والاسترجاع",
+        },
+        body: {
+          en: "You may request a return or exchange within 2 days of receiving your order. Items must be in their original condition, unworn, and with all tags attached. Returns or exchanges are only accepted if the request is made within the 2-day window. Customers are responsible for return shipping unless the item is defective or the wrong product was sent.",
+          ar: "يمكنك طلب الاسترجاع أو الاستبدال خلال يومين من استلام طلبك. يجب أن تكون القطع في حالتها الأصلية، غير ملبوسة، ومع جميع البطاقات والملصقات. تُقبل طلبات الاسترجاع أو الاستبدال فقط خلال نافذة اليومين. يتحمل العميل تكلفة شحن الإرجاع ما لم يكن المنتج معيباً أو تم إرسال منتج خاطئ.",
         },
       },
     ],
