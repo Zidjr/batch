@@ -50,6 +50,29 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
   expect(videoProps.objectPosition).toBe("50% 50%");
   expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4");
 
+  const heroSectionBg = await heroVideo.evaluate((el) => {
+    const sec = el.closest("section");
+    return sec ? getComputedStyle(sec).backgroundImage : "";
+  });
+  expect(heroSectionBg).not.toContain("pattern-swiss-grid.svg");
+
+  const underlay = page.locator(
+    '#how-it-works [data-testid="how-it-works-swiss-underlay"]'
+  );
+  await expect(underlay).toHaveCount(1);
+  const underlayStyle = await underlay.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      backgroundImage: s.backgroundImage,
+      opacity: parseFloat(s.opacity),
+      maskImage: s.maskImage || s.webkitMaskImage,
+    };
+  });
+  expect(underlayStyle.backgroundImage).toContain("pattern-swiss-grid.svg");
+  expect(underlayStyle.opacity).toBeGreaterThan(0);
+  expect(underlayStyle.opacity).toBeLessThanOrEqual(0.4);
+  expect(underlayStyle.maskImage).not.toBe("none");
+
   await page.evaluate(() => document.fonts.ready);
 
   const fontCheck = await heading.evaluate((el) => {

@@ -134,35 +134,52 @@ export default function HomePage() {
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15"
+        className="relative w-full overflow-hidden border-b border-carbon/15 bg-cream-white"
       >
-        <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon mb-10">
-          {pickText(COPY.howItWorks.heading, locale)}
-        </h2>
+        <div
+          data-testid="how-it-works-swiss-underlay"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            backgroundImage: "url('/brand/pattern-swiss-grid.svg')",
+            backgroundRepeat: "repeat",
+            backgroundSize: "96px 96px",
+            maskImage:
+              "radial-gradient(ellipse 85% 78% at 50% 55%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 92%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 85% 78% at 50% 55%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 92%)",
+          }}
+        />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {COPY.howItWorks.steps.map((step, idx) => {
-            const Icon = STEP_ICONS[idx];
-            return (
-              <div
-                key={step.num}
-                className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between text-carbon">
-                  <span className="text-xs px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white">
-                    {step.num}
-                  </span>
-                  <Icon className="w-9 h-9 text-carbon" />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
+          <h2 className="inline-block font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon bg-cream-white px-4 py-2 -ms-4 mb-10 rounded-[6px]">
+            {pickText(COPY.howItWorks.heading, locale)}
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {COPY.howItWorks.steps.map((step, idx) => {
+              const Icon = STEP_ICONS[idx];
+              return (
+                <div
+                  key={step.num}
+                  className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 flex flex-col gap-4"
+                >
+                  <div className="flex items-center justify-between text-carbon">
+                    <span className="text-xs px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white">
+                      {step.num}
+                    </span>
+                    <Icon className="w-9 h-9 text-carbon" />
+                  </div>
+                  <h3 className="text-xl text-carbon uppercase leading-tight">
+                    {pickText(step.title, locale)}
+                  </h3>
+                  <p className="text-sm text-press-black leading-relaxed">
+                    {pickText(step.body, locale)}
+                  </p>
                 </div>
-                <h3 className="text-xl text-carbon uppercase leading-tight">
-                  {pickText(step.title, locale)}
-                </h3>
-                <p className="text-sm text-press-black leading-relaxed">
-                  {pickText(step.body, locale)}
-                </p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
