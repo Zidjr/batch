@@ -124,7 +124,7 @@ export default function HomePage() {
         <video
           ref={heroVideoRef}
           data-testid="hero-video"
-          src="/videos/first-drop.mp4?v=2"
+          src="/videos/first-drop.mp4"
           autoPlay
           muted
           loop
@@ -133,12 +133,10 @@ export default function HomePage() {
           disablePictureInPicture
           disableRemotePlayback
           preload="auto"
-          poster="/images/gallery/batch-01.jpg"
+          poster="/videos/first-drop-poster.jpg"
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-        >
-          <source src="/videos/first-drop.mp4?v=2" type="video/mp4" />
-        </video>
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 min-w-full min-h-[340%] w-auto h-auto object-cover object-center pointer-events-none"
+        />
 
         <div
           aria-hidden="true"

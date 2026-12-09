@@ -29,6 +29,7 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
 
   const heroVideo = page.getByTestId("hero-video");
   await expect(heroVideo).toBeVisible();
+  await expect(page.locator("#hero-video, main section:first-of-type video")).toHaveCount(1);
   await page.waitForFunction(() => {
     const v = document.querySelector(
       '[data-testid="hero-video"]'
@@ -51,12 +52,14 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
       paused: v.paused,
       videoWidth: v.videoWidth,
       videoHeight: v.videoHeight,
-      widthDiff: sRect ? Math.abs(vRect.width - sRect.width) : 999,
-      heightDiff: sRect ? Math.abs(vRect.height - sRect.height) : 999,
+      vWidth: vRect.width,
+      vHeight: vRect.height,
+      sWidth: sRect ? sRect.width : 0,
+      sHeight: sRect ? sRect.height : 0,
       objectFit: style.objectFit,
       objectPosition: style.objectPosition,
       srcAttr: v.getAttribute("src") ?? "",
-      sourceSrc: v.querySelector("source")?.getAttribute("src") ?? "",
+      posterAttr: v.getAttribute("poster") ?? "",
       buttonCountInHero: sec ? sec.querySelectorAll("button").length : -1,
     };
   });
@@ -68,27 +71,39 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
   expect(videoProps.buttonCountInHero).toBe(0);
   expect(videoProps.paused).toBe(false);
   expect(videoProps.videoWidth).toBe(720);
-  expect(videoProps.videoHeight).toBe(400);
-  expect(videoProps.widthDiff).toBeLessThanOrEqual(1);
-  expect(videoProps.heightDiff).toBeLessThanOrEqual(1);
+  expect(videoProps.videoHeight).toBe(1280);
+  expect(videoProps.vWidth).toBeGreaterThanOrEqual(videoProps.sWidth - 1);
+  expect(videoProps.vHeight * 0.315).toBeGreaterThanOrEqual(
+    videoProps.sHeight - 1
+  );
   expect(videoProps.objectFit).toBe("cover");
   expect(videoProps.objectPosition).toBe("50% 50%");
-  expect(videoProps.srcAttr).toBe("/videos/first-drop.mp4?v=2");
-  expect(videoProps.sourceSrc).toBe("/videos/first-drop.mp4?v=2");
+  expect(videoProps.srcAttr).toBe("/videos/first-drop.mp4");
+  expect(videoProps.posterAttr).toBe("/videos/first-drop-poster.jpg");
+  expect(videoProps.posterAttr).not.toContain("batch-01");
 
-  // Also confirm mobile viewport fills hero edge-to-edge without black bars
+  // Confirm mobile viewport active picture fills hero edge-to-edge with zero horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileVideoFill = await heroVideo.evaluate((el) => {
     const sec = el.closest("section");
     const vRect = el.getBoundingClientRect();
     const sRect = sec?.getBoundingClientRect();
     return {
-      widthDiff: sRect ? Math.abs(vRect.width - sRect.width) : 999,
-      heightDiff: sRect ? Math.abs(vRect.height - sRect.height) : 999,
+      vWidth: vRect.width,
+      vHeight: vRect.height,
+      sWidth: sRect ? sRect.width : 0,
+      sHeight: sRect ? sRect.height : 0,
+      mobileOverflow:
+        document.documentElement.scrollWidth > window.innerWidth,
     };
   });
-  expect(mobileVideoFill.widthDiff).toBeLessThanOrEqual(1);
-  expect(mobileVideoFill.heightDiff).toBeLessThanOrEqual(1);
+  expect(mobileVideoFill.vWidth).toBeGreaterThanOrEqual(
+    mobileVideoFill.sWidth - 1
+  );
+  expect(mobileVideoFill.vHeight * 0.315).toBeGreaterThanOrEqual(
+    mobileVideoFill.sHeight - 1
+  );
+  expect(mobileVideoFill.mobileOverflow).toBe(false);
   await page.setViewportSize({ width: 1280, height: 800 });
 
   const tagline = page.getByTestId("hero-tagline");
@@ -172,10 +187,14 @@ test("home page returns 200, renders Obviously BATCH wordmark, Anton body font, 
     "/brand/pattern-swiss-grid.svg",
     "/brand/pattern-swiss-batch.svg",
     "/videos/first-drop.mp4",
+    "/videos/first-drop-poster.jpg",
   ];
   for (const assetPath of assetPaths) {
     const res = await request.get(assetPath);
     expect(res.status(), `Expected 200 for ${assetPath}`).toBe(200);
+    if (assetPath === "/videos/first-drop.mp4") {
+      expect((await res.body()).byteLength).toBe(1044840);
+    }
   }
 
   const iconSvgBody = await (await request.get("/icon.svg")).text();
