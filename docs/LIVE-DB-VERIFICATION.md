@@ -1,12 +1,12 @@
 # Batch — Live Database Verification Status
 
-**Current status:** **PENDING (awaiting owner Supabase project URL + `anon` key and applying `supabase/migrations/0001_schema.sql`, `0002_rls_and_gates.sql`, `0003_storage_buckets.sql`, plus `supabase/functions/admin-guard`).**
+**Current status:** **PENDING (awaiting owner Supabase project URL + `anon` key and applying `supabase/migrations/0001_schema.sql`, `0002_rls_and_gates.sql`, `0003_storage_buckets.sql`, `0004_proof_workflow_rpcs.sql`, plus Edge Functions `supabase/functions/admin-guard` and `supabase/functions/proof-signed-url`).**
 
-Static & intercepted Playwright checks pass locally across `tests/stage2-rls-static.spec.ts`, `tests/stage3-storefront.spec.ts`, `tests/stage4-auth.spec.ts`, and `tests/stage5-orders.spec.ts`.
+Static & intercepted Playwright checks pass locally across `tests/stage1-smoke.spec.ts`, `tests/stage2-rls-static.spec.ts`, `tests/stage3-storefront.spec.ts`, `tests/stage4-auth.spec.ts`, `tests/stage5-orders.spec.ts`, `tests/stage6-instapay.spec.ts`, `tests/stage7-proof-gate.spec.ts`, `tests/stage8-admin-panel.spec.ts`, and `tests/stage9-security-audit.spec.ts`. See [LAUNCH.md](./LAUNCH.md) for the full Stage 9 release audit and Go-Live Activation Checklist.
 
 ## Pending Live Checks (run as soon as real Supabase credentials are added)
 
-1. Push/apply migrations `0001_schema.sql`, `0002_rls_and_gates.sql`, and `0003_storage_buckets.sql` to the owner's Supabase project, and deploy `supabase/functions/admin-guard`.
+1. Push/apply migrations `0001_schema.sql`, `0002_rls_and_gates.sql`, `0003_storage_buckets.sql`, and `0004_proof_workflow_rpcs.sql` to the owner's Supabase project, and deploy Edge Functions `supabase/functions/admin-guard` and `supabase/functions/proof-signed-url`.
 2. Add `http://localhost:3000/**` and `https://batch.abdullahzidan.me/**` to Supabase Auth Redirect URLs.
 3. Run the idempotent 5-product starter seed:
    ```bash
@@ -16,10 +16,9 @@ Static & intercepted Playwright checks pass locally across `tests/stage2-rls-sta
    ```bash
    node --env-file=.env.local scripts/promote-admin.ts --email <owner-email>
    ```
-5. Run the live security & two-role probes:
+5. Run all live security & two-role probes in one pass (or run each `verify-stage*-live.mjs` individually):
    ```bash
-   node --env-file=.env.local scripts/verify-stage2-live.mjs
-   node --env-file=.env.local scripts/verify-stage4-live.mjs
+   node --env-file=.env.local scripts/verify-all-live.mjs
    ```
 6. Verify in Supabase SQL Editor:
    ```sql
