@@ -19,15 +19,6 @@ export {
 };
 
 /**
- * Only the two baby tees currently lack real @ycm.eg photography and use functional
- * web-sourced stand-in photos (per assets/images/real-images/INVENTORY.md).
- */
-export const PRODUCT_PLACEHOLDER_SLUGS = new Set([
-  "black-baby-tee",
-  "white-baby-tee",
-]);
-
-/**
  * Resolves a product cover image so every card always renders a verified non-empty
  * image. Automatically upgrades stale `.svg` slot paths from Supabase to synced `.jpg`/`.webp`.
  */

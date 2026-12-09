@@ -1,5 +1,5 @@
 /**
- * Standalone idempotent CLI seed script for the 7 starter Batch products.
+ * Standalone idempotent CLI seed script for the 5 starter Batch products.
  * NEVER import this file from src/ or client code paths.
  *
  * Run manually when setting up a fresh Supabase database:
@@ -91,46 +91,6 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     colour: "Blue striped",
   },
   {
-    slug: "black-baby-tee",
-    name_en: "Black Baby Tee",
-    name_ar: "بيبي تي أسود",
-    description_en:
-      "Starter Batch black baby tee (price to be confirmed by owner).",
-    description_ar: "بيبي تي باتش أسود (السعر قيد التأكيد من المالك).",
-    category: "baby-tees",
-    base_price_egp: 350,
-    compare_at_price_egp: 450,
-    image_paths: [
-      "/images/products/black-baby-tee.jpg",
-      "/images/products/black-baby-tee-2.jpg",
-    ],
-    status: "published",
-    visible: true,
-    featured: false,
-    sort_order: 4,
-    colour: "Black",
-  },
-  {
-    slug: "white-baby-tee",
-    name_en: "White Baby Tee",
-    name_ar: "بيبي تي أبيض",
-    description_en:
-      "Starter Batch white baby tee (price to be confirmed by owner).",
-    description_ar: "بيبي تي باتش أبيض (السعر قيد التأكيد من المالك).",
-    category: "baby-tees",
-    base_price_egp: 350,
-    compare_at_price_egp: 450,
-    image_paths: [
-      "/images/products/white-baby-tee.jpg",
-      "/images/products/white-baby-tee-2.jpg",
-    ],
-    status: "published",
-    visible: true,
-    featured: false,
-    sort_order: 5,
-    colour: "White",
-  },
-  {
     slug: "fw25-hoodie-set-brown",
     name_en: "FW25 Hoodie Set — Brown",
     name_ar: "طقم هودي FW25 — بني",
@@ -145,7 +105,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     status: "published",
     visible: true,
     featured: true,
-    sort_order: 6,
+    sort_order: 4,
     colour: "Brown",
   },
   {
@@ -168,7 +128,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     status: "published",
     visible: true,
     featured: true,
-    sort_order: 7,
+    sort_order: 5,
     colour: "Black",
   },
 ];

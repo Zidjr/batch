@@ -234,8 +234,8 @@ export const COPY = {
       ar: "القطع المتاحة ومعاينة الصور",
     },
     slotsPreviewNote: {
-      en: "Real product photography loads below (baby tees temporarily use stand-in placeholder shots). Live EGP prices & cart ordering connect once Supabase is configured.",
-      ar: "تُعرض الصور الحقيقية للمنتجات أدناه (التيشيرتات القصيرة تستخدم صورًا مؤقتة لحين توفر التصوير). ترتبط الأسعار والطلب فور ربط قاعدة البيانات.",
+      en: "Real product photography loads below — swipe left/right on mobile or use arrows/dots on desktop to view every angle. Live EGP prices & ordering connect via Supabase.",
+      ar: "تُعرض الصور الحقيقية للمنتجات أدناه — اسحب يميناً ويساراً على الهاتف أو استخدم الأسهم والنقاط لمشاهدة كل الزوايا.",
     },
   },
   product: {

@@ -1,7 +1,14 @@
 # Batch Image Assets & Slots
 
-Real photography and highlight charts from `assets/images/real-images/INVENTORY.md` are now active across products, gallery, size guides, and delivery policy.
+Real `@ycm.eg` photography and Instagram highlight charts from `assets/images/real-images/INVENTORY.md` are active across the entire storefront (zero product placeholders):
 
-- **Real photos active:** `brown-white-ringer-t-shirt` (2 shots), `white-olive-ringer-t-shirt` (2 shots), `blue-striped-shirt` (4 shots), `fw25-hoodie-set-brown` (1 shot), `fw25-hoodie-set-black` (4 shots), 7 bazaar/studio gallery photos (`batch-01` .. `batch-07`), 6 Instagram size-guide charts (`zip-ups`, `ringer-tee`, `baby-tee`, `sweatpants`, `crewnecks`, `general-tee`), and both Instagram highlight policy screens (`delivery-policy`, `refund-and-returns`).
-- **Placeholder photos only for baby tees:** `black-baby-tee` and `white-baby-tee` currently have no `@ycm.eg` photo and use web-sourced stand-in shots until Sara shoots/adds real baby-tee photos (`black-baby-tee.*`, `white-baby-tee.*`).
-- **Sync:** Dropping new higher-priority files (`.webp > .avif > .jpg > .jpeg > .png > .svg`) into `assets/images/{products,gallery,size-guides,delivery}/` and running `npm run sync:images` (or `npm run build`) mirrors them to `public/images/` and updates `src/lib/images/manifest.generated.ts`.
+- **5 Active Shop Products (13 real `.jpg` photos rendered via swipeable mobile / arrow+dot desktop carousel):**
+  - `brown-white-ringer-t-shirt`: 2 photos
+  - `white-olive-ringer-t-shirt`: 2 photos
+  - `blue-striped-shirt`: 4 photos
+  - `fw25-hoodie-set-brown`: 1 photo
+  - `fw25-hoodie-set-black`: 4 photos
+- **Gallery (`assets/images/gallery/`):** 7 real bazaar/studio photos (`batch-01.jpg` .. `batch-07.jpg`).
+- **Size Guides (`assets/images/size-guides/`):** 6 real highlight charts (`zip-ups`, `ringer-tee`, `baby-tee`, `sweatpants`, `crewnecks`, `general-tee`) + `fw25-hoodie-set.svg` (TBC).
+- **Delivery & Return Policy (`assets/images/delivery/`):** `delivery-policy.jpg` + `refund-and-returns.jpg`.
+- **Sync:** Adding higher-priority files (`.webp > .avif > .jpg > .jpeg > .png > .svg`) into `assets/images/` and running `npm run sync:images` (or `npm run build`) mirrors them to `public/images/` and regenerates `src/lib/images/manifest.generated.ts`.

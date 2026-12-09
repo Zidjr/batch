@@ -4,21 +4,15 @@
 export const DEFAULT_PRODUCT_IMAGE = "/images/products/default-garment.svg";
 
 export const PRODUCT_SLOT_IMAGES: Record<string, string> = {
-  "black-baby-tee": "/images/products/black-baby-tee.jpg",
   "blue-striped-shirt": "/images/products/blue-striped-shirt.jpg",
   "brown-white-ringer-t-shirt": "/images/products/brown-white-ringer-t-shirt.jpg",
   "default-garment": "/images/products/default-garment.svg",
   "fw25-hoodie-set-black": "/images/products/fw25-hoodie-set-black.jpg",
   "fw25-hoodie-set-brown": "/images/products/fw25-hoodie-set-brown.jpg",
-  "white-baby-tee": "/images/products/white-baby-tee.jpg",
   "white-olive-ringer-t-shirt": "/images/products/white-olive-ringer-t-shirt.jpg"
 };
 
 export const PRODUCT_GALLERY_IMAGES: Record<string, string[]> = {
-  "black-baby-tee": [
-    "/images/products/black-baby-tee.jpg",
-    "/images/products/black-baby-tee-2.jpg"
-  ],
   "blue-striped-shirt": [
     "/images/products/blue-striped-shirt.jpg",
     "/images/products/blue-striped-shirt-2.jpg",
@@ -37,10 +31,6 @@ export const PRODUCT_GALLERY_IMAGES: Record<string, string[]> = {
   ],
   "fw25-hoodie-set-brown": [
     "/images/products/fw25-hoodie-set-brown.jpg"
-  ],
-  "white-baby-tee": [
-    "/images/products/white-baby-tee.jpg",
-    "/images/products/white-baby-tee-2.jpg"
   ],
   "white-olive-ringer-t-shirt": [
     "/images/products/white-olive-ringer-t-shirt.jpg",

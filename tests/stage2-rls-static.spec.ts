@@ -80,7 +80,7 @@ test.describe("Stage 2: Data model, RLS, private storage & seed integrity", () =
     expect(storageSql).not.toMatch(/with\s+check\s*\(\s*true\s*\)/i);
   });
 
-  test("seed script contains only the 7 brief starter products and is never imported by src/", () => {
+  test("seed script contains only the 5 brief starter products and is never imported by src/", () => {
     const seedSrc = fs.readFileSync(
       path.join(ROOT, "scripts", "seed-catalogue.ts"),
       "utf8"
@@ -90,8 +90,6 @@ test.describe("Stage 2: Data model, RLS, private storage & seed integrity", () =
       "brown-white-ringer-t-shirt",
       "white-olive-ringer-t-shirt",
       "blue-striped-shirt",
-      "black-baby-tee",
-      "white-baby-tee",
       "fw25-hoodie-set-brown",
       "fw25-hoodie-set-black",
     ];
@@ -99,11 +97,13 @@ test.describe("Stage 2: Data model, RLS, private storage & seed integrity", () =
       expect(seedSrc).toContain(slug);
     }
 
+    expect(seedSrc).not.toContain("black-baby-tee");
+    expect(seedSrc).not.toContain("white-baby-tee");
+
     const slugCount = (seedSrc.match(/slug:\s*"/g) ?? []).length;
-    expect(slugCount).toBe(7);
+    expect(slugCount).toBe(5);
     expect(seedSrc).toContain("base_price_egp: 550");
     expect(seedSrc).toContain("base_price_egp: 600");
-    expect(seedSrc).toContain("base_price_egp: 350");
     expect(seedSrc).toContain("base_price_egp: null");
     expect(seedSrc).toContain("ignoreDuplicates: true");
 

@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { ProductPhotoCarousel } from "@/components/ProductPhotoCarousel";
 import { SketchHoodieIcon } from "@/components/SketchIcons";
 import {
-  PRODUCT_PLACEHOLDER_SLUGS,
-  PRODUCT_SLOT_IMAGES,
-  resolveProductImage,
+  PRODUCT_GALLERY_IMAGES,
+  resolveProductGallery,
 } from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
@@ -80,41 +79,30 @@ export default function ShopPage() {
                 {pickText(COPY.shop.slotsPreviewHeading, locale)}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Object.entries(PRODUCT_SLOT_IMAGES)
-                  .filter(([slug]) => slug !== "default-garment")
-                  .map(([slug, src]) => (
-                    <article
-                      key={slug}
-                      data-testid={`product-slot-${slug}`}
-                      className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
-                    >
-                      <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15 overflow-hidden">
-                        <Image
-                          src={src}
-                          alt={slug}
-                          fill
-                          unoptimized
-                          className="object-cover object-top"
-                        />
-                        {PRODUCT_PLACEHOLDER_SLUGS.has(slug) && (
-                          <span
-                            data-testid={`placeholder-badge-${slug}`}
-                            className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-carbon/30 bg-cream-white/95 text-[11px] font-mono uppercase text-carbon"
-                          >
-                            {pickText(COPY.shop.placeholderPhotoTag, locale)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-4 flex items-center justify-between gap-3">
-                        <span className="text-xs font-mono text-press-black truncate">
-                          assets/images/products/{slug}.*
-                        </span>
-                        <span className="shrink-0 text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/25 bg-cream-white text-carbon">
-                          {pickText(COPY.shop.priceTbc, locale)}
-                        </span>
-                      </div>
-                    </article>
-                  ))}
+                {Object.entries(PRODUCT_GALLERY_IMAGES).map(([slug, imgs]) => (
+                  <article
+                    key={slug}
+                    data-testid={`product-slot-${slug}`}
+                    className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
+                  >
+                    <div className="border-b border-carbon/15">
+                      <ProductPhotoCarousel
+                        images={imgs}
+                        alt={slug}
+                        testIdPrefix={`carousel-${slug}`}
+                      />
+                    </div>
+                    <div className="p-4 flex items-center justify-between gap-3">
+                      <span className="text-xs font-mono text-press-black truncate">
+                        {slug} · {imgs.length}{" "}
+                        {imgs.length === 1 ? "photo" : "photos"}
+                      </span>
+                      <span className="shrink-0 text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/25 bg-cream-white text-carbon">
+                        {pickText(COPY.shop.priceTbc, locale)}
+                      </span>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
           </div>
@@ -123,7 +111,7 @@ export default function ShopPage() {
             {products.map((product) => {
               const title =
                 locale === "ar" ? product.name_ar : product.name_en;
-              const cover = resolveProductImage(
+              const gallery = resolveProductGallery(
                 product.slug,
                 product.image_paths
               );
@@ -134,22 +122,12 @@ export default function ShopPage() {
                   data-testid={`product-card-${product.slug}`}
                   className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15 overflow-hidden">
-                    <Image
-                      src={cover}
+                  <div className="border-b border-carbon/15">
+                    <ProductPhotoCarousel
+                      images={gallery}
                       alt={title}
-                      fill
-                      unoptimized
-                      className="object-cover object-top"
+                      testIdPrefix={`carousel-${product.slug}`}
                     />
-                    {PRODUCT_PLACEHOLDER_SLUGS.has(product.slug) && (
-                      <span
-                        data-testid={`placeholder-badge-${product.slug}`}
-                        className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-carbon/30 bg-cream-white/95 text-[11px] font-mono uppercase text-carbon"
-                      >
-                        {pickText(COPY.shop.placeholderPhotoTag, locale)}
-                      </span>
-                    )}
                   </div>
 
                   <div className="p-5 flex flex-col gap-4 flex-1 justify-between">

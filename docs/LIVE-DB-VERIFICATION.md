@@ -8,7 +8,7 @@ Static & intercepted Playwright checks pass locally across `tests/stage1-smoke.s
 
 1. Push/apply migrations `0001_schema.sql`, `0002_rls_and_gates.sql`, `0003_storage_buckets.sql`, `0004_proof_workflow_rpcs.sql`, and `0005_nullable_tbd_pricing.sql` to the owner's Supabase project, and deploy Edge Functions `supabase/functions/admin-guard` and `supabase/functions/proof-signed-url`.
 2. Add `http://localhost:3000/**` and `https://batch.abdullahzidan.me/**` to Supabase Auth Redirect URLs.
-3. Run the idempotent 7-product starter seed:
+3. Run the idempotent 5-product starter seed:
    ```bash
    node --env-file=.env.local scripts/seed-catalogue.ts
    ```
@@ -34,7 +34,7 @@ Static & intercepted Playwright checks pass locally across `tests/stage1-smoke.s
 | Logged-out `anon` `orders` probe returns `[]` or 401/403 | Static: PASS / Live: **PENDING** | Run `scripts/verify-stage2-live.mjs` |
 | Second test user cannot read first customer's order | Static: PASS / Live: **PENDING** | Run `scripts/verify-stage2-live.mjs` |
 | Both storage buckets private (`public = false`) & anon URL denied | Static: PASS / Live: **PENDING** | Verified in `0003_storage_buckets.sql` |
-| Seed inserts exactly 7 starter products (`550/550/600/350/350` + 2 FW25 hoodie sets with `null` Price TBC) | Static: PASS / Live: **PENDING** | Run `scripts/seed-catalogue.ts` |
+| Seed inserts exactly 5 starter products (`550/550/600` + 2 FW25 hoodie sets with `null` Price TBC) | Static: PASS / Live: **PENDING** | Run `scripts/seed-catalogue.ts` |
 | Stage 3 `/shop` renders 5 products & reflects DB price edit | Intercepted: PASS / Live: **PENDING** | Edit price in Supabase Table Editor and refresh `/shop` |
 | Stage 4 Admin login, `/admin` gate, `/403`, and non-admin RPC 403 on deployed URL | Intercepted: PASS / Live: **PENDING** | Run `scripts/verify-stage4-live.mjs` + test login/logout on `https://batch.abdullahzidan.me/admin` |
 | Stage 5 Order + size entries persist across reload & dev-server restart in Supabase | Intercepted: PASS / Live: **PENDING** | Place live order, inspect Supabase Table Editor, restart server, reload `/sizes` & `/track` |

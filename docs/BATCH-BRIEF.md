@@ -39,8 +39,6 @@ Source: `http://ycm-egy-2.myshopify.com` (checked 2026-12-08; crawl dated 2026-0
 | Brown-white Ringer T-shirt | 550 | was LE 700 |
 | White-olive Ringer T-shirt | 550 | was LE 700 |
 | Blue striped shirt | 600 | was LE 850 |
-| Black Baby Tee | 350 | was LE 450 |
-| White Baby Tee | 350 | was LE 450 |
 | FW25 Hoodie Set — Brown | TBC (no price yet) | Matching hoodie & sweatpants set; quote-only until owner confirms EGP price |
 | FW25 Hoodie Set — Black | TBC (no price yet) | Matching hoodie & sweatpants set; quote-only until owner confirms EGP price |
 
