@@ -2,6 +2,8 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { COPY, pickText } from "@/lib/i18n/copy";
 
 interface ProductPhotoCarouselProps {
   images: string[];
@@ -10,13 +12,19 @@ interface ProductPhotoCarouselProps {
   showThumbnails?: boolean;
 }
 
+function isPlaceholderImage(src: string): boolean {
+  return src.includes("/placeholders/") || src.includes("placeholder");
+}
+
 export function ProductPhotoCarousel({
   images,
   alt,
   testIdPrefix,
   showThumbnails = false,
 }: ProductPhotoCarouselProps) {
-  const safeImages = images.length > 0 ? images : ["/images/products/default-garment.svg"];
+  const { locale } = useLocale();
+  const safeImages =
+    images.length > 0 ? images : ["/images/products/default-garment.svg"];
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const skipScrollSyncUntilRef = useRef(0);
@@ -60,22 +68,41 @@ export function ProductPhotoCarousel({
           data-testid={testIdPrefix ? `${testIdPrefix}-track` : undefined}
           className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scroll-smooth touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {safeImages.map((src, idx) => (
-            <div
-              key={`${src}-${idx}`}
-              className="relative w-full h-full shrink-0 snap-center snap-always"
-            >
-              <Image
-                src={src}
-                alt={`${alt} (${idx + 1}/${safeImages.length})`}
-                fill
-                unoptimized
-                loading="eager"
-                draggable={false}
-                className="object-cover object-top select-none"
-              />
-            </div>
-          ))}
+          {safeImages.map((src, idx) => {
+            const placeholder = isPlaceholderImage(src);
+            return (
+              <div
+                key={`${src}-${idx}`}
+                className="relative w-full h-full shrink-0 snap-center snap-always"
+              >
+                <Image
+                  src={src}
+                  alt={`${alt} (${idx + 1}/${safeImages.length})`}
+                  fill
+                  unoptimized
+                  loading="eager"
+                  draggable={false}
+                  className={
+                    placeholder
+                      ? "object-contain p-3 bg-cream-white select-none"
+                      : "object-cover object-top select-none"
+                  }
+                />
+                {placeholder && (
+                  <span
+                    data-testid={
+                      testIdPrefix
+                        ? `${testIdPrefix}-placeholder-${idx}`
+                        : `carousel-placeholder-${idx}`
+                    }
+                    className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-brick-red bg-cream-white/95 text-[11px] font-mono uppercase text-brick-red pointer-events-none"
+                  >
+                    {pickText(COPY.shop.placeholderPhotoTag, locale)}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {hasMultiple && (
@@ -176,7 +203,11 @@ export function ProductPhotoCarousel({
                 alt={`${alt} thumbnail ${idx + 1}`}
                 fill
                 unoptimized
-                className="object-cover object-top"
+                className={
+                  isPlaceholderImage(imgSrc)
+                    ? "object-contain p-1 bg-cream-white"
+                    : "object-cover object-top"
+                }
               />
             </button>
           ))}

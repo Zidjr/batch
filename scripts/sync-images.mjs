@@ -25,8 +25,8 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
-function copyCategory(category) {
-  const srcDir = path.join(SRC_ROOT, category);
+function copyCategory(category, srcCategory = category) {
+  const srcDir = path.join(SRC_ROOT, srcCategory);
   const pubDir = path.join(PUB_ROOT, category);
   ensureDir(pubDir);
 
@@ -106,6 +106,7 @@ function main() {
   const gallery = copyCategory("gallery");
   const sizeGuides = copyCategory("size-guides");
   const delivery = copyCategory("delivery");
+  copyCategory("placeholders", path.join("real-images", "placeholders"));
 
   const defaultProduct =
     products["default-garment"] ?? "/images/products/default-garment.svg";

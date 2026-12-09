@@ -6,7 +6,7 @@ import { ProductPhotoCarousel } from "@/components/ProductPhotoCarousel";
 import { SketchHoodieIcon } from "@/components/SketchIcons";
 import { SwissPageHeader } from "@/components/SwissPattern";
 import {
-  PRODUCT_GALLERY_IMAGES,
+  CURATED_PRODUCT_GALLERY_IMAGES,
   resolveProductGallery,
 } from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -81,7 +81,8 @@ export default function ShopPage() {
                 {pickText(COPY.shop.slotsPreviewHeading, locale)}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Object.entries(PRODUCT_GALLERY_IMAGES).map(([slug, imgs]) => (
+                {Object.entries(CURATED_PRODUCT_GALLERY_IMAGES).map(
+                  ([slug, imgs]) => (
                   <article
                     key={slug}
                     data-testid={`product-slot-${slug}`}
