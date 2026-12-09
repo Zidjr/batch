@@ -177,8 +177,20 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await page.goto("/");
 
     await expect(page.locator("#gallery")).toContainText("Broke Millionaires");
-    await expect(page.locator("#gallery img")).toHaveCount(3);
-    await expect(page.locator("#delivery-policy img")).toHaveCount(1);
+    await expect(page.locator("#gallery img")).toHaveCount(7);
+    await expect(page.locator("#delivery-policy img")).toHaveCount(2);
+    const gallerySrcs = await page
+      .locator("#gallery img")
+      .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+    for (const src of gallerySrcs) {
+      expect(src).toMatch(/\.jpg$/);
+    }
+    const policySrcs = await page
+      .locator("#delivery-policy img")
+      .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+    for (const src of policySrcs) {
+      expect(src).toMatch(/\.jpg$/);
+    }
     const policyText = await page.locator("#delivery-policy").innerText();
     expect(policyText).toContain("3–5 working days");
     expect(policyText).toContain("7–10 working days");
@@ -186,11 +198,23 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     expect(policyText).toContain("2 days");
     expect(policyText).toContain("7 days");
 
-    const homeBroken = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("img"))
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const homeBroken = await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll("img"));
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((res) => {
+                img.addEventListener("load", res, { once: true });
+                img.addEventListener("error", res, { once: true });
+              })
+        )
+      );
+      return imgs
         .filter((img) => !img.complete || img.naturalWidth === 0)
-        .map((img) => img.src)
-    );
+        .map((img) => img.src);
+    });
     expect(homeBroken).toEqual([]);
 
     // Toggle to Arabic & RTL
@@ -206,9 +230,9 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and all 5 diagram images
+    // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and all 7 diagram images
     await page.goto("/size-guide");
-    await expect(page.locator("main img")).toHaveCount(5);
+    await expect(page.locator("main img")).toHaveCount(7);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const sizeGuideBroken = await page.evaluate(async () => {
       const imgs = Array.from(document.querySelectorAll("img"));
@@ -252,6 +276,10 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     expect(mainText).toContain("31.5");
     expect(mainText).toContain("106.5");
     expect(mainText).toContain("42");
+    // Crewnecks & General Tee
+    expect(mainText).toContain("66.5");
+    expect(mainText).toContain("56.5");
+    expect(mainText).toContain("XS–S");
     // FW25 Hoodie Set still TBC
     expect(mainText).toContain("To be confirmed by owner");
 
@@ -418,6 +446,18 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
 
       const shopBrokenImages = await findBrokenImages();
       expect(shopBrokenImages).toEqual([]);
+      const shopProductImgSrcs = await page
+        .locator("main img")
+        .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+      expect(shopProductImgSrcs).toHaveLength(7);
+      for (const src of shopProductImgSrcs) {
+        expect(src).toMatch(/\.jpg$/);
+      }
+      await expect(page.getByTestId("placeholder-badge-black-baby-tee")).toBeVisible();
+      await expect(page.getByTestId("placeholder-badge-white-baby-tee")).toBeVisible();
+      await expect(
+        page.getByTestId("placeholder-badge-brown-white-ringer-t-shirt")
+      ).toHaveCount(0);
       await expect(
         page.getByTestId("product-card-blue-striped-shirt")
       ).toContainText("LE 600");
@@ -429,7 +469,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
         page.getByTestId("product-card-blue-striped-shirt")
       ).toContainText("LE 645");
 
-      // Open priced product detail page
+      // Open priced product detail page with multi-photo gallery
       await page
         .getByTestId("product-card-brown-white-ringer-t-shirt")
         .getByRole("link")
@@ -437,6 +477,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
       await expect(page.locator("h1")).toContainText(
         "Brown-white Ringer T-shirt"
       );
+      await expect(page.getByTestId("product-thumbnail-strip")).toBeVisible();
       await expect(page.getByRole("button", { name: /S · Brown-white/ })).toBeVisible();
       await expect(page.locator("main")).toContainText("LE 490");
 

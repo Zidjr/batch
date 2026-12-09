@@ -4,7 +4,11 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SketchHoodieIcon } from "@/components/SketchIcons";
-import { PRODUCT_SLOT_IMAGES, resolveProductImage } from "@/lib/images/slots";
+import {
+  PRODUCT_PLACEHOLDER_SLUGS,
+  PRODUCT_SLOT_IMAGES,
+  resolveProductImage,
+} from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { fetchPublishedProducts } from "@/lib/supabase/storefront";
@@ -84,14 +88,22 @@ export default function ShopPage() {
                       data-testid={`product-slot-${slug}`}
                       className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="relative w-full aspect-[4/3] bg-cream-white border-b border-carbon/15">
+                      <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15 overflow-hidden">
                         <Image
                           src={src}
                           alt={slug}
                           fill
                           unoptimized
-                          className="object-cover"
+                          className="object-cover object-top"
                         />
+                        {PRODUCT_PLACEHOLDER_SLUGS.has(slug) && (
+                          <span
+                            data-testid={`placeholder-badge-${slug}`}
+                            className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-carbon/30 bg-cream-white/95 text-[11px] font-mono uppercase text-carbon"
+                          >
+                            {pickText(COPY.shop.placeholderPhotoTag, locale)}
+                          </span>
+                        )}
                       </div>
                       <div className="p-4 flex items-center justify-between gap-3">
                         <span className="text-xs font-mono text-press-black truncate">
@@ -122,14 +134,22 @@ export default function ShopPage() {
                   data-testid={`product-card-${product.slug}`}
                   className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative w-full aspect-[4/3] bg-cream-white border-b border-carbon/15 overflow-hidden">
+                  <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15 overflow-hidden">
                     <Image
                       src={cover}
                       alt={title}
                       fill
                       unoptimized
-                      className="object-cover"
+                      className="object-cover object-top"
                     />
+                    {PRODUCT_PLACEHOLDER_SLUGS.has(product.slug) && (
+                      <span
+                        data-testid={`placeholder-badge-${product.slug}`}
+                        className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-carbon/30 bg-cream-white/95 text-[11px] font-mono uppercase text-carbon"
+                      >
+                        {pickText(COPY.shop.placeholderPhotoTag, locale)}
+                      </span>
+                    )}
                   </div>
 
                   <div className="p-5 flex flex-col gap-4 flex-1 justify-between">

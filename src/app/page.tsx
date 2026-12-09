@@ -12,7 +12,11 @@ import {
   SketchUploadIcon,
 } from "@/components/SketchIcons";
 import { useLocale } from "@/lib/i18n/LocaleContext";
-import { DELIVERY_POLICY_IMAGE, GALLERY_SLOT_IMAGES } from "@/lib/images/slots";
+import {
+  DELIVERY_POLICY_IMAGE,
+  GALLERY_SLOT_IMAGES,
+  REFUND_POLICY_IMAGE,
+} from "@/lib/images/slots";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
   fetchStorefrontExtras,
@@ -170,7 +174,7 @@ export default function HomePage() {
 
         {gallery.length === 0 ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {GALLERY_SLOT_IMAGES.map((src, idx) => {
                 const caption =
                   COPY.gallery.slotCaptions[
@@ -182,16 +186,16 @@ export default function HomePage() {
                     data-testid={`gallery-slot-${idx + 1}`}
                     className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
                   >
-                    <div className="relative w-full aspect-square bg-cream-white border-b border-carbon/15">
+                    <div className="relative w-full aspect-[4/5] bg-cream-white border-b border-carbon/15">
                       <Image
                         src={src}
                         alt={pickText(caption, locale)}
                         fill
                         unoptimized
-                        className="object-cover"
+                        className="object-cover object-top"
                       />
                     </div>
-                    <figcaption className="p-4 text-sm text-press-black">
+                    <figcaption className="p-4 text-xs sm:text-sm text-press-black">
                       {pickText(caption, locale)}
                     </figcaption>
                   </figure>
@@ -203,13 +207,13 @@ export default function HomePage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {gallery.map((item, idx) => (
               <figure
                 key={item.id}
                 className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
               >
-                <div className="relative w-full aspect-square bg-cream-white">
+                <div className="relative w-full aspect-[4/5] bg-cream-white">
                   <Image
                     src={
                       item.image_path ||
@@ -222,10 +226,10 @@ export default function HomePage() {
                     }
                     fill
                     unoptimized
-                    className="object-cover"
+                    className="object-cover object-top"
                   />
                 </div>
-                <figcaption className="p-4 text-sm text-press-black">
+                <figcaption className="p-4 text-xs sm:text-sm text-press-black">
                   {locale === "ar"
                     ? item.caption_ar || item.caption_en
                     : item.caption_en}
@@ -250,17 +254,28 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
-          <div className="lg:col-span-2 bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px]">
-            <Image
-              src={DELIVERY_POLICY_IMAGE}
-              alt={pickText(COPY.deliveryPolicy.heading, locale)}
-              fill
-              unoptimized
-              className="object-cover"
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[9/16] max-h-[440px] mx-auto w-full">
+              <Image
+                src={DELIVERY_POLICY_IMAGE}
+                alt={pickText(COPY.deliveryPolicy.heading, locale)}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[9/16] max-h-[440px] mx-auto w-full">
+              <Image
+                src={REFUND_POLICY_IMAGE}
+                alt={pickText(COPY.deliveryPolicy.points[2].title, locale)}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
           </div>
-          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {COPY.deliveryPolicy.points.map((point) => (
               <div
                 key={point.title.en}

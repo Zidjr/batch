@@ -30,6 +30,18 @@ const SWEATPANTS_ROWS = [
   { size: "L", inseam: 75, rise: 34, length: 109, waist: 42 },
 ] as const;
 
+const CREWNECK_ROWS = [
+  { size: "S", back: 66.5, chest: 66, shoulder: 66, sleeve: 56.5 },
+  { size: "M", back: 68.5, chest: 68.5, shoulder: 68, sleeve: 57.5 },
+  { size: "L", back: 70.5, chest: 71, shoulder: 70, sleeve: 58.5 },
+] as const;
+
+const GENERAL_TEE_ROWS = [
+  { size: "XS–S", width: 60, length: 68 },
+  { size: "M–L", width: 64, length: 70 },
+  { size: "XL", width: 68, length: 72 },
+] as const;
+
 const SIZES = ["S", "M", "L"] as const;
 
 export default function SizeGuidePage() {
@@ -57,7 +69,7 @@ export default function SizeGuidePage() {
             {pickText(COPY.sizeGuide.zipUps.title, locale)}
           </h2>
           {SIZE_GUIDE_SLOT_IMAGES["zip-ups"] && (
-            <div className="relative w-full aspect-[16/10] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
               <Image
                 src={SIZE_GUIDE_SLOT_IMAGES["zip-ups"]}
                 alt={pickText(COPY.sizeGuide.zipUps.title, locale)}
@@ -104,7 +116,7 @@ export default function SizeGuidePage() {
             {pickText(COPY.sizeGuide.ringerTee.title, locale)}
           </h2>
           {SIZE_GUIDE_SLOT_IMAGES["ringer-tee"] && (
-            <div className="relative w-full aspect-[16/10] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
               <Image
                 src={SIZE_GUIDE_SLOT_IMAGES["ringer-tee"]}
                 alt={pickText(COPY.sizeGuide.ringerTee.title, locale)}
@@ -163,7 +175,7 @@ export default function SizeGuidePage() {
             {pickText(COPY.sizeGuide.babyTee.title, locale)}
           </h2>
           {SIZE_GUIDE_SLOT_IMAGES["baby-tee"] && (
-            <div className="relative w-full aspect-[16/10] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
               <Image
                 src={SIZE_GUIDE_SLOT_IMAGES["baby-tee"]}
                 alt={pickText(COPY.sizeGuide.babyTee.title, locale)}
@@ -214,7 +226,7 @@ export default function SizeGuidePage() {
             {pickText(COPY.sizeGuide.sweatpants.title, locale)}
           </h2>
           {SIZE_GUIDE_SLOT_IMAGES["sweatpants"] && (
-            <div className="relative w-full aspect-[16/10] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
               <Image
                 src={SIZE_GUIDE_SLOT_IMAGES["sweatpants"]}
                 alt={pickText(COPY.sizeGuide.sweatpants.title, locale)}
@@ -311,6 +323,108 @@ export default function SizeGuidePage() {
                     <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
                     <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
                     <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Crewnecks — owner-confirmed Instagram chart */}
+        <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">
+          <h2 className="text-2xl text-carbon uppercase">
+            {pickText(COPY.sizeGuide.crewnecks.title, locale)}
+          </h2>
+          {SIZE_GUIDE_SLOT_IMAGES["crewnecks"] && (
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+              <Image
+                src={SIZE_GUIDE_SLOT_IMAGES["crewnecks"]}
+                alt={pickText(COPY.sizeGuide.crewnecks.title, locale)}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse bg-cream-white rounded-[6px] overflow-hidden border border-carbon/15">
+              <thead>
+                <tr className="border-b border-carbon/15 text-carbon uppercase text-xs">
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.sizeCol, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.crewnecks.back, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.crewnecks.chest, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.crewnecks.shoulder, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.crewnecks.sleeve, locale)}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {CREWNECK_ROWS.map((row) => (
+                  <tr
+                    key={row.size}
+                    className="border-b border-carbon/10 last:border-b-0"
+                  >
+                    <td className="p-3 text-carbon">{row.size}</td>
+                    <td className="p-3 text-press-black">{row.back}</td>
+                    <td className="p-3 text-press-black">{row.chest}</td>
+                    <td className="p-3 text-press-black">{row.shoulder}</td>
+                    <td className="p-3 text-press-black">{row.sleeve}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* General Oversized Tee — owner-confirmed Instagram chart */}
+        <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">
+          <h2 className="text-2xl text-carbon uppercase">
+            {pickText(COPY.sizeGuide.generalTee.title, locale)}
+          </h2>
+          {SIZE_GUIDE_SLOT_IMAGES["general-tee"] && (
+            <div className="relative w-full aspect-[3/4] max-h-[520px] mx-auto bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+              <Image
+                src={SIZE_GUIDE_SLOT_IMAGES["general-tee"]}
+                alt={pickText(COPY.sizeGuide.generalTee.title, locale)}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse bg-cream-white rounded-[6px] overflow-hidden border border-carbon/15">
+              <thead>
+                <tr className="border-b border-carbon/15 text-carbon uppercase text-xs">
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.sizeCol, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.generalTee.width, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.generalTee.length, locale)}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {GENERAL_TEE_ROWS.map((row) => (
+                  <tr
+                    key={row.size}
+                    className="border-b border-carbon/10 last:border-b-0"
+                  >
+                    <td className="p-3 text-carbon">{row.size}</td>
+                    <td className="p-3 text-press-black">{row.width}</td>
+                    <td className="p-3 text-press-black">{row.length}</td>
                   </tr>
                 ))}
               </tbody>

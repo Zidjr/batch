@@ -18,3 +18,8 @@ test-results/
 
 # OS
 .DS_Store
+
+# Raw image zip & duplicate source binaries (curated copies live in assets/images/{products,gallery,size-guides,delivery})
+assets/real-images.zip
+assets/images/real-images/**/*.jpg
+assets/images/real-images/**/*.json

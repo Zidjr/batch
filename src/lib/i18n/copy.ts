@@ -89,21 +89,37 @@ export const COPY = {
       ar: "من YCM إلى Batch — من قلب مشاركاتنا في بازار Broke Millionaires بالقاهرة.",
     },
     empty: {
-      en: "Swap-ready editorial frames below — final batch photography is managed from the gallery slots or owner admin panel.",
-      ar: "إطارات جاهزة لتبديل صور الدفعات السابقة — تُدار الصور النهائية من ملفات الصور أو لوحة التحكم.",
+      en: "Real drop & bazaar photography loaded above — custom gallery uploads from Admin appear here once published.",
+      ar: "صور البازار والدفعات الحقيقية أعلاه — تظهر الصور الإضافية من لوحة الإدارة فور نشرها.",
     },
     slotCaptions: [
       {
-        en: "Cairo Senior Batches · Custom embroidery & DTF mockups ready to drop",
-        ar: "دفعات تخرج القاهرة · تطريز وطباعة مخصصة جاهزة للتنفيذ",
+        en: "YCM bazaar stall outdoors under the canopy with striped shirts on display.",
+        ar: "ركن YCM في البازار بالهواء الطلق مع القمصان المخططة.",
       },
       {
-        en: "Proof-First Workflow · Every drop approved before sewing starts",
-        ar: "اعتماد البروفة أولاً · كل تصميم يعتمد قبل بدء الإنتاج",
+        en: "First bazaar recap — thank you @brokemillionaires.club for the night stall drop.",
+        ar: "ملخص أول بازار — شكرًا @brokemillionaires.club على ليلة البازار.",
       },
       {
-        en: "Broke Millionaires Roots · Streetwear cuts built for graduating classes",
-        ar: "جذور Broke Millionaires · قصّات ستريت وير مصممة لدفعات التخرج",
+        en: "Broke Millionaires bazaar recap — packed shirt orders ready for pickup.",
+        ar: "ملخص بازار Broke Millionaires — طلبات القمصان جاهزة للاستلام.",
+      },
+      {
+        en: "Bazaar rack in daylight with striped shirts (courtesy @brokemillionaires.club).",
+        ar: "عرض القمصان المخططة في البازار نهاراً بالتعاون مع @brokemillionaires.club.",
+      },
+      {
+        en: "Broke Millionaires Club / The Field bazaar promo — Cairo streetwear community.",
+        ar: "إعلان بازار Broke Millionaires Club في The Field — مجتمع ستريت وير القاهرة.",
+      },
+      {
+        en: "Behind-the-scenes studio shoot with Batch striped shirts in Cairo.",
+        ar: "كواليس جلسة تصوير الاستوديو للقمصان المخططة بالقاهرة.",
+      },
+      {
+        en: "Launch teaser — \"Something exciting is coming\" poster session.",
+        ar: "تشويقة الإطلاق — جلسة بوستر Something exciting is coming.",
       },
     ],
   },
@@ -212,13 +228,14 @@ export const COPY = {
     currency: { en: "LE", ar: "ج.م" },
     was: { en: "was", ar: "كان" },
     priceTbc: { en: "Price TBC", ar: "السعر قيد التأكيد" },
+    placeholderPhotoTag: { en: "Placeholder photo", ar: "صورة مؤقتة" },
     slotsPreviewHeading: {
-      en: "Ready-to-Swap Visual Slots",
-      ar: "قوالب صور المنتجات الجاهزة للتبديل",
+      en: "Current Pieces & Visual Preview",
+      ar: "القطع المتاحة ومعاينة الصور",
     },
     slotsPreviewNote: {
-      en: "Live prices & catalogue items load from Supabase once connected. Every image slot below maps directly to assets/images/products/.",
-      ar: "تُحمل الأسعار والمنتجات مباشرة من Supabase عند الاتصال. كل صورة أدناه مرتبطة بمجلد assets/images/products/.",
+      en: "Real product photography loads below (baby tees temporarily use stand-in placeholder shots). Live EGP prices & cart ordering connect once Supabase is configured.",
+      ar: "تُعرض الصور الحقيقية للمنتجات أدناه (التيشيرتات القصيرة تستخدم صورًا مؤقتة لحين توفر التصوير). ترتبط الأسعار والطلب فور ربط قاعدة البيانات.",
     },
   },
   product: {
@@ -458,6 +475,18 @@ export const COPY = {
       hoodieWidth: { en: "Hoodie width", ar: "عرض الهودي" },
       pantsLength: { en: "Pants length", ar: "طول البنطلون" },
       pantsWaist: { en: "Pants waist", ar: "وسط البنطلون" },
+    },
+    crewnecks: {
+      title: { en: "Crewnecks (cm)", ar: "سويت شيرت كرو نيك (سم)" },
+      back: { en: "Back", ar: "الظهر" },
+      chest: { en: "Chest", ar: "الصدر" },
+      shoulder: { en: "Shoulder", ar: "الكتف" },
+      sleeve: { en: "Sleeve", ar: "الكم" },
+    },
+    generalTee: {
+      title: { en: "General Oversized Tee (cm)", ar: "تيشيرت أوفرسايز عام (سم)" },
+      width: { en: "Width", ar: "العرض" },
+      length: { en: "Length", ar: "الطول" },
     },
   },
   footer: {

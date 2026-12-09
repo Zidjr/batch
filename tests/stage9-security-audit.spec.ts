@@ -244,20 +244,21 @@ function stripCodeComments(code: string): string {
       const res = await page.goto(route, { waitUntil: "domcontentloaded" });
       expect(res?.status(), `Unexpected status for ${route}`).toBe(200);
       if (route === "/" || route === "/shop" || route === "/size-guide") {
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.waitForLoadState("networkidle");
         const broken = await page.evaluate(async () => {
           const imgs = Array.from(document.querySelectorAll("img"));
-          await Promise.all(
-            imgs.map((img) =>
-              img.complete
-                ? Promise.resolve()
-                : new Promise((res) => {
-                    img.addEventListener("load", res, { once: true });
-                    img.addEventListener("error", res, { once: true });
-                  })
-            )
-          );
+          for (const img of imgs) {
+            img.scrollIntoView({ behavior: "instant", block: "center" });
+            if (!img.complete) {
+              await Promise.race([
+                new Promise((res) => {
+                  img.addEventListener("load", res, { once: true });
+                  img.addEventListener("error", res, { once: true });
+                }),
+                new Promise((res) => setTimeout(res, 5000)),
+              ]);
+            }
+          }
           return imgs
             .filter((img) => !img.complete || img.naturalWidth === 0)
             .map((img) => img.src);

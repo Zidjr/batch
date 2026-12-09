@@ -4,28 +4,70 @@
 export const DEFAULT_PRODUCT_IMAGE = "/images/products/default-garment.svg";
 
 export const PRODUCT_SLOT_IMAGES: Record<string, string> = {
-  "black-baby-tee": "/images/products/black-baby-tee.svg",
-  "blue-striped-shirt": "/images/products/blue-striped-shirt.svg",
-  "brown-white-ringer-t-shirt": "/images/products/brown-white-ringer-t-shirt.svg",
+  "black-baby-tee": "/images/products/black-baby-tee.jpg",
+  "blue-striped-shirt": "/images/products/blue-striped-shirt.jpg",
+  "brown-white-ringer-t-shirt": "/images/products/brown-white-ringer-t-shirt.jpg",
   "default-garment": "/images/products/default-garment.svg",
-  "fw25-hoodie-set-black": "/images/products/fw25-hoodie-set-black.svg",
-  "fw25-hoodie-set-brown": "/images/products/fw25-hoodie-set-brown.svg",
-  "white-baby-tee": "/images/products/white-baby-tee.svg",
-  "white-olive-ringer-t-shirt": "/images/products/white-olive-ringer-t-shirt.svg"
+  "fw25-hoodie-set-black": "/images/products/fw25-hoodie-set-black.jpg",
+  "fw25-hoodie-set-brown": "/images/products/fw25-hoodie-set-brown.jpg",
+  "white-baby-tee": "/images/products/white-baby-tee.jpg",
+  "white-olive-ringer-t-shirt": "/images/products/white-olive-ringer-t-shirt.jpg"
+};
+
+export const PRODUCT_GALLERY_IMAGES: Record<string, string[]> = {
+  "black-baby-tee": [
+    "/images/products/black-baby-tee.jpg",
+    "/images/products/black-baby-tee-2.jpg"
+  ],
+  "blue-striped-shirt": [
+    "/images/products/blue-striped-shirt.jpg",
+    "/images/products/blue-striped-shirt-2.jpg",
+    "/images/products/blue-striped-shirt-3.jpg",
+    "/images/products/blue-striped-shirt-4.jpg"
+  ],
+  "brown-white-ringer-t-shirt": [
+    "/images/products/brown-white-ringer-t-shirt.jpg",
+    "/images/products/brown-white-ringer-t-shirt-2.jpg"
+  ],
+  "fw25-hoodie-set-black": [
+    "/images/products/fw25-hoodie-set-black.jpg",
+    "/images/products/fw25-hoodie-set-black-2.jpg",
+    "/images/products/fw25-hoodie-set-black-3.jpg",
+    "/images/products/fw25-hoodie-set-black-4.jpg"
+  ],
+  "fw25-hoodie-set-brown": [
+    "/images/products/fw25-hoodie-set-brown.jpg"
+  ],
+  "white-baby-tee": [
+    "/images/products/white-baby-tee.jpg",
+    "/images/products/white-baby-tee-2.jpg"
+  ],
+  "white-olive-ringer-t-shirt": [
+    "/images/products/white-olive-ringer-t-shirt.jpg",
+    "/images/products/white-olive-ringer-t-shirt-2.jpg"
+  ]
 };
 
 export const GALLERY_SLOT_IMAGES: string[] = [
-  "/images/gallery/batch-01.svg",
-  "/images/gallery/batch-02.svg",
-  "/images/gallery/batch-03.svg"
+  "/images/gallery/batch-01.jpg",
+  "/images/gallery/batch-02.jpg",
+  "/images/gallery/batch-03.jpg",
+  "/images/gallery/batch-04.jpg",
+  "/images/gallery/batch-05.jpg",
+  "/images/gallery/batch-06.jpg",
+  "/images/gallery/batch-07.jpg"
 ];
 
 export const SIZE_GUIDE_SLOT_IMAGES: Record<string, string> = {
-  "baby-tee": "/images/size-guides/baby-tee.svg",
+  "baby-tee": "/images/size-guides/baby-tee.jpg",
+  "crewnecks": "/images/size-guides/crewnecks.jpg",
   "fw25-hoodie-set": "/images/size-guides/fw25-hoodie-set.svg",
-  "ringer-tee": "/images/size-guides/ringer-tee.svg",
-  "sweatpants": "/images/size-guides/sweatpants.svg",
-  "zip-ups": "/images/size-guides/zip-ups.svg"
+  "general-tee": "/images/size-guides/general-tee.jpg",
+  "ringer-tee": "/images/size-guides/ringer-tee.jpg",
+  "sweatpants": "/images/size-guides/sweatpants.jpg",
+  "zip-ups": "/images/size-guides/zip-ups.jpg"
 };
 
-export const DELIVERY_POLICY_IMAGE: string = "/images/delivery/delivery-policy.svg";
+export const DELIVERY_POLICY_IMAGE: string = "/images/delivery/delivery-policy.jpg";
+
+export const REFUND_POLICY_IMAGE: string = "/images/delivery/refund-and-returns.jpg";

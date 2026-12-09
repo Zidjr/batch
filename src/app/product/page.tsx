@@ -5,7 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SketchRulerIcon } from "@/components/SketchIcons";
-import { resolveProductImage } from "@/lib/images/slots";
+import {
+  PRODUCT_PLACEHOLDER_SLUGS,
+  resolveProductGallery,
+} from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { fetchProductBySlug } from "@/lib/supabase/storefront";
@@ -20,6 +23,7 @@ function ProductDetailContent() {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [tiers, setTiers] = useState<PriceTier[]>([]);
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,6 +43,7 @@ function ProductDetailContent() {
       setProduct(res.data.product);
       setVariants(res.data.variants);
       setTiers(res.data.tiers);
+      setActiveImageIndex(0);
       if (res.data.variants.length > 0) {
         setSelectedVariantId(res.data.variants[0].id);
       }
@@ -82,7 +87,9 @@ function ProductDetailContent() {
   const title = locale === "ar" ? product.name_ar : product.name_en;
   const description =
     locale === "ar" ? product.description_ar : product.description_en;
-  const cover = resolveProductImage(product.slug, product.image_paths);
+  const gallery = resolveProductGallery(product.slug, product.image_paths);
+  const safeIdx = activeImageIndex < gallery.length ? activeImageIndex : 0;
+  const cover = gallery[safeIdx];
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
@@ -94,14 +101,53 @@ function ProductDetailContent() {
       </Link>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        <div className="bg-soft-grey rounded-[6px] border border-carbon/15 aspect-square relative flex items-center justify-center overflow-hidden">
-          <Image
-            src={cover}
-            alt={title}
-            fill
-            unoptimized
-            className="object-cover"
-          />
+        <div className="space-y-3">
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 aspect-[4/5] relative flex items-center justify-center overflow-hidden">
+            <Image
+              src={cover}
+              alt={title}
+              fill
+              unoptimized
+              className="object-cover object-top"
+            />
+            {PRODUCT_PLACEHOLDER_SLUGS.has(product.slug) && (
+              <span
+                data-testid={`placeholder-badge-${product.slug}`}
+                className="absolute top-3 start-3 px-2.5 py-1 rounded-[100px] border border-carbon/30 bg-cream-white/95 text-[11px] font-mono uppercase text-carbon"
+              >
+                {pickText(COPY.shop.placeholderPhotoTag, locale)}
+              </span>
+            )}
+          </div>
+
+          {gallery.length > 1 && (
+            <div
+              data-testid="product-thumbnail-strip"
+              className="flex flex-wrap gap-2"
+            >
+              {gallery.map((imgSrc, idx) => (
+                <button
+                  key={imgSrc}
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  aria-label={`${title} ${idx + 1}`}
+                  className={`relative w-16 h-20 rounded-[6px] overflow-hidden cursor-pointer border-2 transition-colors ${
+                    idx === safeIdx
+                      ? "border-brick-red"
+                      : "border-carbon/20 hover:border-carbon"
+                  }`}
+                >
+                  <Image
+                    src={imgSrc}
+                    alt={`${title} thumbnail ${idx + 1}`}
+                    fill
+                    unoptimized
+                    className="object-cover object-top"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">
