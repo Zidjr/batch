@@ -12,6 +12,7 @@ import {
   SketchUploadIcon,
 } from "@/components/SketchIcons";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { DELIVERY_POLICY_IMAGE, GALLERY_SLOT_IMAGES } from "@/lib/images/slots";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
   fetchStorefrontExtras,
@@ -153,7 +154,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Past Batches Gallery (starts empty — credits Broke Millionaires in text only) */}
+      {/* Past Batches Gallery (swap-ready slots until live DB items load; credits Broke Millionaires) */}
       <section
         id="gallery"
         className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15"
@@ -168,21 +169,52 @@ export default function HomePage() {
         </div>
 
         {gallery.length === 0 ? (
-          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-8 text-center">
-            <p className="text-sm text-press-black">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {GALLERY_SLOT_IMAGES.map((src, idx) => {
+                const caption =
+                  COPY.gallery.slotCaptions[
+                    idx % COPY.gallery.slotCaptions.length
+                  ];
+                return (
+                  <figure
+                    key={src}
+                    data-testid={`gallery-slot-${idx + 1}`}
+                    className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
+                  >
+                    <div className="relative w-full aspect-square bg-cream-white border-b border-carbon/15">
+                      <Image
+                        src={src}
+                        alt={pickText(caption, locale)}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                    <figcaption className="p-4 text-sm text-press-black">
+                      {pickText(caption, locale)}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+            <p className="text-xs font-mono text-press-black/75">
               {pickText(COPY.gallery.empty, locale)}
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {gallery.map((item) => (
+            {gallery.map((item, idx) => (
               <figure
                 key={item.id}
                 className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
               >
                 <div className="relative w-full aspect-square bg-cream-white">
                   <Image
-                    src={item.image_path}
+                    src={
+                      item.image_path ||
+                      GALLERY_SLOT_IMAGES[idx % GALLERY_SLOT_IMAGES.length]
+                    }
                     alt={
                       locale === "ar"
                         ? item.caption_ar || item.caption_en
@@ -202,6 +234,48 @@ export default function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Delivery & Production Policy */}
+      <section
+        id="delivery-policy"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-carbon/15 space-y-8"
+      >
+        <div className="space-y-3">
+          <h2 className="font-display font-black text-4xl sm:text-6xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
+            {pickText(COPY.deliveryPolicy.heading, locale)}
+          </h2>
+          <p className="text-sm sm:text-base text-press-black max-w-2xl">
+            {pickText(COPY.deliveryPolicy.subtitle, locale)}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+          <div className="lg:col-span-2 bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px]">
+            <Image
+              src={DELIVERY_POLICY_IMAGE}
+              alt={pickText(COPY.deliveryPolicy.heading, locale)}
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          </div>
+          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {COPY.deliveryPolicy.points.map((point) => (
+              <div
+                key={point.title.en}
+                className="bg-soft-grey rounded-[6px] border border-carbon/15 p-5 space-y-2"
+              >
+                <h3 className="text-base text-carbon uppercase">
+                  {pickText(point.title, locale)}
+                </h3>
+                <p className="text-xs sm:text-sm text-press-black leading-relaxed">
+                  {pickText(point.body, locale)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* FAQ */}

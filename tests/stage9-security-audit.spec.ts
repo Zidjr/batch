@@ -45,7 +45,7 @@ test.describe("Stage 9: Security audit, hygiene & static bundle verification", (
       .filter((f) => f.endsWith(".sql"))
       .sort();
 
-    expect(migrationFiles.length).toBeGreaterThanOrEqual(4);
+    expect(migrationFiles.length).toBeGreaterThanOrEqual(5);
 
     const schemaSql = stripSqlComments(
       fs.readFileSync(path.join(migrationsDir, "0001_schema.sql"), "utf8")
@@ -243,6 +243,27 @@ function stripCodeComments(code: string): string {
     for (const route of routes) {
       const res = await page.goto(route, { waitUntil: "domcontentloaded" });
       expect(res?.status(), `Unexpected status for ${route}`).toBe(200);
+      if (route === "/" || route === "/shop" || route === "/size-guide") {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForLoadState("networkidle");
+        const broken = await page.evaluate(async () => {
+          const imgs = Array.from(document.querySelectorAll("img"));
+          await Promise.all(
+            imgs.map((img) =>
+              img.complete
+                ? Promise.resolve()
+                : new Promise((res) => {
+                    img.addEventListener("load", res, { once: true });
+                    img.addEventListener("error", res, { once: true });
+                  })
+            )
+          );
+          return imgs
+            .filter((img) => !img.complete || img.naturalWidth === 0)
+            .map((img) => img.src);
+        });
+        expect(broken, `Broken image(s) on ${route}`).toEqual([]);
+      }
     }
 
     expect(errors).toEqual([]);

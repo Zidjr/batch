@@ -100,6 +100,38 @@ const TEST_PRODUCTS = [
     featured: false,
     sort_order: 5,
   },
+  {
+    id: "66666666-6666-6666-6666-666666666666",
+    slug: "fw25-hoodie-set-brown",
+    name_en: "FW25 Hoodie Set — Brown",
+    name_ar: "طقم هودي FW25 — بني",
+    description_en: "FW25 hoodie and sweatpants set in brown",
+    description_ar: "طقم هودي وسويت بانتس FW25 بني",
+    category: "hoodie-sets",
+    base_price_egp: null,
+    compare_at_price_egp: null,
+    image_paths: [],
+    status: "published",
+    visible: true,
+    featured: true,
+    sort_order: 6,
+  },
+  {
+    id: "77777777-7777-7777-7777-777777777777",
+    slug: "fw25-hoodie-set-black",
+    name_en: "FW25 Hoodie Set — Black",
+    name_ar: "طقم هودي FW25 — أسود",
+    description_en: "FW25 hoodie and sweatpants set in black",
+    description_ar: "طقم هودي وسويت بانتس FW25 أسود",
+    category: "hoodie-sets",
+    base_price_egp: null,
+    compare_at_price_egp: null,
+    image_paths: [],
+    status: "published",
+    visible: true,
+    featured: true,
+    sort_order: 7,
+  },
 ];
 
 async function waitForServer(url: string, timeoutMs = 30000) {
@@ -126,10 +158,12 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
       expect(content).not.toContain("Blue striped shirt");
       expect(content).not.toContain("Black Baby Tee");
       expect(content).not.toContain("White Baby Tee");
+      expect(content).not.toContain("FW25 Hoodie Set — Brown");
+      expect(content).not.toContain("FW25 Hoodie Set — Black");
     }
   });
 
-  test("EN/AR toggle flips RTL, size-guide shows brief numbers only, gallery starts empty with Broke Millionaires credit, and zero mobile overflow", async ({
+  test("EN/AR toggle flips RTL, size-guide shows brief numbers only, swap-ready gallery/delivery/size-guide images load with zero overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -143,7 +177,15 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await page.goto("/");
 
     await expect(page.locator("#gallery")).toContainText("Broke Millionaires");
-    await expect(page.locator("#gallery img")).toHaveCount(0);
+    await expect(page.locator("#gallery img")).toHaveCount(3);
+    await expect(page.locator("#delivery-policy img")).toHaveCount(1);
+
+    const homeBroken = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("img"))
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.src)
+    );
+    expect(homeBroken).toEqual([]);
 
     // Toggle to Arabic & RTL
     await page.getByTestId("lang-toggle").click();
@@ -158,8 +200,27 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    // Check Size Guide exact numbers and TBD marks
+    // Check Size Guide exact numbers, TBD marks, and 4 diagram images
     await page.goto("/size-guide");
+    await expect(page.locator("main img")).toHaveCount(4);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const sizeGuideBroken = await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll("img"));
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((res) => {
+                img.addEventListener("load", res, { once: true });
+                img.addEventListener("error", res, { once: true });
+              })
+        )
+      );
+      return imgs
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.src);
+    });
+    expect(sizeGuideBroken).toEqual([]);
     const mainText = await page.locator("main").innerText();
     expect(mainText).toContain("65");
     expect(mainText).toContain("73");
@@ -183,7 +244,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("shop and product pages render 5 starter products dynamically from Supabase and reflect live price changes", async ({
+  test("shop and product pages render all 7 starter products dynamically from Supabase with zero broken images and reflect live price changes", async ({
     page,
   }) => {
     const port = 3015;
@@ -238,29 +299,38 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
           }
 
           if (pathname.endsWith("/product_variants")) {
+            const productIdParam = reqUrl.searchParams.get("product_id");
+            if (productIdParam === "eq.11111111-1111-1111-1111-111111111111") {
+              await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify([
+                  {
+                    id: "v-s",
+                    product_id: "11111111-1111-1111-1111-111111111111",
+                    size: "S",
+                    colour: "Brown-white",
+                    blank_type: "standard",
+                    price_egp: 550,
+                    stock: 10,
+                  },
+                  {
+                    id: "v-m",
+                    product_id: "11111111-1111-1111-1111-111111111111",
+                    size: "M",
+                    colour: "Brown-white",
+                    blank_type: "standard",
+                    price_egp: 550,
+                    stock: 10,
+                  },
+                ]),
+              });
+              return;
+            }
             await route.fulfill({
               status: 200,
               contentType: "application/json",
-              body: JSON.stringify([
-                {
-                  id: "v-s",
-                  product_id: "11111111-1111-1111-1111-111111111111",
-                  size: "S",
-                  colour: "Brown-white",
-                  blank_type: "standard",
-                  price_egp: 550,
-                  stock: 10,
-                },
-                {
-                  id: "v-m",
-                  product_id: "11111111-1111-1111-1111-111111111111",
-                  size: "M",
-                  colour: "Brown-white",
-                  blank_type: "standard",
-                  price_egp: 550,
-                  stock: 10,
-                },
-              ]),
+              body: JSON.stringify([]),
             });
             return;
           }
@@ -293,6 +363,36 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
       for (const p of TEST_PRODUCTS) {
         await expect(page.getByTestId(`product-card-${p.slug}`)).toBeVisible();
       }
+      await expect(page.getByTestId("price-tbc-fw25-hoodie-set-brown")).toContainText(
+        "Price TBC"
+      );
+      await expect(page.getByTestId("price-tbc-fw25-hoodie-set-black")).toContainText(
+        "Price TBC"
+      );
+      const findBrokenImages = async () => {
+        await page.evaluate(() =>
+          window.scrollTo(0, document.body.scrollHeight)
+        );
+        return page.evaluate(async () => {
+          const imgs = Array.from(document.querySelectorAll("img"));
+          await Promise.all(
+            imgs.map((img) =>
+              img.complete
+                ? Promise.resolve()
+                : new Promise((res) => {
+                    img.addEventListener("load", res, { once: true });
+                    img.addEventListener("error", res, { once: true });
+                  })
+            )
+          );
+          return imgs
+            .filter((img) => !img.complete || img.naturalWidth === 0)
+            .map((img) => img.src);
+        });
+      };
+
+      const shopBrokenImages = await findBrokenImages();
+      expect(shopBrokenImages).toEqual([]);
       await expect(
         page.getByTestId("product-card-blue-striped-shirt")
       ).toContainText("LE 600");
@@ -304,7 +404,7 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
         page.getByTestId("product-card-blue-striped-shirt")
       ).toContainText("LE 645");
 
-      // Open product detail page
+      // Open priced product detail page
       await page
         .getByTestId("product-card-brown-white-ringer-t-shirt")
         .getByRole("link")
@@ -314,6 +414,28 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
       );
       await expect(page.getByRole("button", { name: /S · Brown-white/ })).toBeVisible();
       await expect(page.locator("main")).toContainText("LE 490");
+
+      // Open unpriced FW25 Hoodie Set detail page -> shows Price TBC + quote CTA + loaded image
+      await page.goto(`http://127.0.0.1:${port}/product?slug=fw25-hoodie-set-brown`);
+      await expect(page.getByTestId("product-price-tbc")).toContainText("Price TBC");
+      await expect(page.getByTestId("request-quote-cta")).toBeVisible();
+      const detailBroken = await page.evaluate(async () => {
+        const imgs = Array.from(document.querySelectorAll("img"));
+        await Promise.all(
+          imgs.map((img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise((res) => {
+                  img.addEventListener("load", res, { once: true });
+                  img.addEventListener("error", res, { once: true });
+                })
+          )
+        );
+        return imgs
+          .filter((img) => !img.complete || img.naturalWidth === 0)
+          .map((img) => img.src);
+      });
+      expect(detailBroken).toEqual([]);
     } finally {
       serverProc.kill("SIGTERM");
     }

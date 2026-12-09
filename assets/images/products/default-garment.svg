@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Default garment slot">
+  <rect width="800" height="600" fill="#f2f2f2"/>
+  <rect x="24" y="24" width="752" height="552" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+  <path d="M295 148 L352 128 C372 152 428 152 448 128 L505 148 L568 232 L512 268 L482 222 L482 430 L318 430 L318 222 L288 268 L232 232 Z" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44" y="44" width="212" height="32" rx="16" fill="#ffffff" stroke="#e82c2a" stroke-width="2"/>
+  <text x="150" y="65" font-family="monospace" font-size="13" font-weight="700" fill="#e82c2a" text-anchor="middle">SLOT · BATCH GARMENT</text>
+  <text x="400" y="512" font-family="monospace" font-size="15" font-weight="700" fill="#121212" text-anchor="middle">CUSTOM GARMENT · PHOTO READY</text>
+  <text x="400" y="538" font-family="monospace" font-size="12" fill="#212529" text-anchor="middle">BATCH BESPOKE SENIOR MERCH</text>
+</svg>

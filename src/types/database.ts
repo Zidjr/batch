@@ -33,7 +33,7 @@ export interface Product {
   description_en: string;
   description_ar: string;
   category: string;
-  base_price_egp: number;
+  base_price_egp: number | null;
   compare_at_price_egp: number | null;
   image_paths: string[];
   status: ProductStatus;
@@ -50,7 +50,7 @@ export interface ProductVariant {
   size: string;
   colour: string;
   blank_type: string;
-  price_egp: number;
+  price_egp: number | null;
   stock: number;
   created_at: string;
   updated_at: string;

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SketchHoodieIcon } from "@/components/SketchIcons";
+import { PRODUCT_SLOT_IMAGES, resolveProductImage } from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { fetchPublishedProducts } from "@/lib/supabase/storefront";
@@ -54,23 +55,66 @@ export default function ShopPage() {
             <p className="text-sm text-brick-red">{error}</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-10 text-center space-y-3">
-            <div className="flex justify-center text-carbon">
-              <SketchHoodieIcon className="w-12 h-12" />
+          <div className="space-y-8">
+            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-8 sm:p-10 text-center space-y-3">
+              <div className="flex justify-center text-carbon">
+                <SketchHoodieIcon className="w-10 h-10" />
+              </div>
+              <h2 className="text-2xl text-carbon uppercase">
+                {pickText(COPY.shop.emptyTitle, locale)}
+              </h2>
+              <p className="text-sm text-press-black max-w-lg mx-auto">
+                {pickText(COPY.shop.emptyBody, locale)}
+              </p>
+              <p className="text-xs font-mono text-press-black/75 max-w-lg mx-auto">
+                {pickText(COPY.shop.slotsPreviewNote, locale)}
+              </p>
             </div>
-            <h2 className="text-2xl text-carbon uppercase">
-              {pickText(COPY.shop.emptyTitle, locale)}
-            </h2>
-            <p className="text-sm text-press-black max-w-md mx-auto">
-              {pickText(COPY.shop.emptyBody, locale)}
-            </p>
+
+            <div className="space-y-4">
+              <h2 className="text-sm uppercase tracking-wider font-mono text-carbon">
+                {pickText(COPY.shop.slotsPreviewHeading, locale)}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Object.entries(PRODUCT_SLOT_IMAGES)
+                  .filter(([slug]) => slug !== "default-garment")
+                  .map(([slug, src]) => (
+                    <article
+                      key={slug}
+                      data-testid={`product-slot-${slug}`}
+                      className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
+                    >
+                      <div className="relative w-full aspect-[4/3] bg-cream-white border-b border-carbon/15">
+                        <Image
+                          src={src}
+                          alt={slug}
+                          fill
+                          unoptimized
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="p-4 flex items-center justify-between gap-3">
+                        <span className="text-xs font-mono text-press-black truncate">
+                          assets/images/products/{slug}.*
+                        </span>
+                        <span className="shrink-0 text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/25 bg-cream-white text-carbon">
+                          {pickText(COPY.shop.priceTbc, locale)}
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+              </div>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((product) => {
               const title =
                 locale === "ar" ? product.name_ar : product.name_en;
-              const cover = product.image_paths?.[0] ?? null;
+              const cover = resolveProductImage(
+                product.slug,
+                product.image_paths
+              );
 
               return (
                 <article
@@ -78,23 +122,14 @@ export default function ShopPage() {
                   data-testid={`product-card-${product.slug}`}
                   className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative w-full aspect-[4/3] bg-cream-white border-b border-carbon/15 flex items-center justify-center">
-                    {cover ? (
-                      <Image
-                        src={cover}
-                        alt={title}
-                        fill
-                        unoptimized
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 text-press-black/70 px-4 text-center">
-                        <SketchHoodieIcon className="w-12 h-12" />
-                        <span className="text-xs uppercase">
-                          {pickText(COPY.product.photoPlaceholder, locale)}
-                        </span>
-                      </div>
-                    )}
+                  <div className="relative w-full aspect-[4/3] bg-cream-white border-b border-carbon/15 overflow-hidden">
+                    <Image
+                      src={cover}
+                      alt={title}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
                   </div>
 
                   <div className="p-5 flex flex-col gap-4 flex-1 justify-between">
@@ -103,16 +138,27 @@ export default function ShopPage() {
                         {title}
                       </h2>
                       <div className="flex items-baseline gap-2.5">
-                        <span className="text-lg text-carbon">
-                          {pickText(COPY.shop.currency, locale)}{" "}
-                          {product.base_price_egp}
-                        </span>
-                        {product.compare_at_price_egp && (
-                          <span className="text-xs text-press-black/60 line-through">
-                            {pickText(COPY.shop.was, locale)}{" "}
-                            {pickText(COPY.shop.currency, locale)}{" "}
-                            {product.compare_at_price_egp}
+                        {product.base_price_egp === null ? (
+                          <span
+                            data-testid={`price-tbc-${product.slug}`}
+                            className="inline-flex items-center px-3 py-1 rounded-[100px] border border-brick-red text-brick-red bg-cream-white text-xs font-mono uppercase"
+                          >
+                            {pickText(COPY.shop.priceTbc, locale)}
                           </span>
+                        ) : (
+                          <>
+                            <span className="text-lg text-carbon">
+                              {pickText(COPY.shop.currency, locale)}{" "}
+                              {product.base_price_egp}
+                            </span>
+                            {product.compare_at_price_egp && (
+                              <span className="text-xs text-press-black/60 line-through">
+                                {pickText(COPY.shop.was, locale)}{" "}
+                                {pickText(COPY.shop.currency, locale)}{" "}
+                                {product.compare_at_price_egp}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>

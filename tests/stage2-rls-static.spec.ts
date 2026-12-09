@@ -80,7 +80,7 @@ test.describe("Stage 2: Data model, RLS, private storage & seed integrity", () =
     expect(storageSql).not.toMatch(/with\s+check\s*\(\s*true\s*\)/i);
   });
 
-  test("seed script contains only the 5 brief starter products and is never imported by src/", () => {
+  test("seed script contains only the 7 brief starter products and is never imported by src/", () => {
     const seedSrc = fs.readFileSync(
       path.join(ROOT, "scripts", "seed-catalogue.ts"),
       "utf8"
@@ -92,17 +92,26 @@ test.describe("Stage 2: Data model, RLS, private storage & seed integrity", () =
       "blue-striped-shirt",
       "black-baby-tee",
       "white-baby-tee",
+      "fw25-hoodie-set-brown",
+      "fw25-hoodie-set-black",
     ];
     for (const slug of expectedSlugs) {
       expect(seedSrc).toContain(slug);
     }
 
     const slugCount = (seedSrc.match(/slug:\s*"/g) ?? []).length;
-    expect(slugCount).toBe(5);
+    expect(slugCount).toBe(7);
     expect(seedSrc).toContain("base_price_egp: 550");
     expect(seedSrc).toContain("base_price_egp: 600");
     expect(seedSrc).toContain("base_price_egp: 350");
+    expect(seedSrc).toContain("base_price_egp: null");
     expect(seedSrc).toContain("ignoreDuplicates: true");
+
+    const tbdSql = readMigration("0005_nullable_tbd_pricing.sql");
+    expect(tbdSql).not.toMatch(/using\s*\(\s*true\s*\)/i);
+    expect(tbdSql).not.toMatch(/with\s+check\s*\(\s*true\s*\)/i);
+    expect(tbdSql).not.toMatch(/grant\s+all\s+on\s+(?:public\.)?\w+\s+to\s+(?:anon|authenticated)/i);
+    expect(tbdSql).not.toMatch(/user_metadata/i);
 
     const forbiddenClientRole = new RegExp(["service", "role"].join("_"), "i");
     const forbiddenPublicSecret = new RegExp(

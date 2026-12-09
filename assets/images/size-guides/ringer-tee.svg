@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Ringer tee flat-lay size guide diagram">
+  <rect width="800" height="500" fill="#ffffff"/>
+  <rect x="16" y="16" width="768" height="468" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+  <path d="M295 104 L352 84 C372 108 428 108 448 84 L505 104 L574 190 L516 226 L484 178 L484 398 L316 398 L316 178 L284 226 L226 190 Z" fill="#f2f2f2" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="316" y1="226" x2="484" y2="226" stroke="#e82c2a" stroke-width="2.5"/>
+  <text x="400" y="218" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a" text-anchor="middle">CHEST / BACK WIDTH</text>
+  <line x1="400" y1="98" x2="400" y2="398" stroke="#e82c2a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="400" y="346" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a" text-anchor="middle">FRONT LENGTH</text>
+  <line x1="505" y1="104" x2="574" y2="190" stroke="#e82c2a" stroke-width="2.5"/>
+  <text x="615" y="142" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a" text-anchor="middle">SLEEVE + ARM</text>
+  <text x="400" y="452" font-family="monospace" font-size="13" font-weight="700" fill="#121212" text-anchor="middle">RINGER TEE MEASUREMENT POINTS · NUMBERS TBC BY OWNER</text>
+</svg>

@@ -4,7 +4,8 @@ import React, { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { SketchHoodieIcon, SketchRulerIcon } from "@/components/SketchIcons";
+import { SketchRulerIcon } from "@/components/SketchIcons";
+import { resolveProductImage } from "@/lib/images/slots";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import { fetchProductBySlug } from "@/lib/supabase/storefront";
@@ -76,11 +77,12 @@ function ProductDetailContent() {
   const selectedVariant =
     variants.find((v) => v.id === selectedVariantId) ?? null;
   const activePrice = selectedVariant
-    ? selectedVariant.price_egp
+    ? (selectedVariant.price_egp ?? product.base_price_egp)
     : product.base_price_egp;
   const title = locale === "ar" ? product.name_ar : product.name_en;
   const description =
     locale === "ar" ? product.description_ar : product.description_en;
+  const cover = resolveProductImage(product.slug, product.image_paths);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
@@ -93,22 +95,13 @@ function ProductDetailContent() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         <div className="bg-soft-grey rounded-[6px] border border-carbon/15 aspect-square relative flex items-center justify-center overflow-hidden">
-          {product.image_paths && product.image_paths.length > 0 ? (
-            <Image
-              src={product.image_paths[0]}
-              alt={title}
-              fill
-              unoptimized
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-3 text-press-black/70 px-6 text-center">
-              <SketchHoodieIcon className="w-16 h-16" />
-              <span className="text-xs uppercase">
-                {pickText(COPY.product.photoPlaceholder, locale)}
-              </span>
-            </div>
-          )}
+          <Image
+            src={cover}
+            alt={title}
+            fill
+            unoptimized
+            className="object-cover"
+          />
         </div>
 
         <div className="space-y-6">
@@ -116,9 +109,23 @@ function ProductDetailContent() {
             <h1 className="font-display font-black text-4xl sm:text-5xl leading-[0.88] tracking-[0.02em] uppercase text-carbon">
               {title}
             </h1>
-            <p className="text-2xl text-carbon">
-              {pickText(COPY.shop.currency, locale)} {activePrice}
-            </p>
+            {activePrice === null ? (
+              <div className="space-y-2 pt-1">
+                <span
+                  data-testid="product-price-tbc"
+                  className="inline-flex items-center px-4 py-1.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-soft-grey text-xs font-mono uppercase"
+                >
+                  {pickText(COPY.shop.priceTbc, locale)}
+                </span>
+                <p className="text-xs text-press-black leading-relaxed">
+                  {pickText(COPY.product.priceTbcBanner, locale)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-2xl text-carbon">
+                {pickText(COPY.shop.currency, locale)} {activePrice}
+              </p>
+            )}
             {description && (
               <p className="text-sm text-press-black leading-relaxed pt-2">
                 {description}
@@ -179,12 +186,22 @@ function ProductDetailContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/order?product=${encodeURIComponent(product.slug)}`}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider hover:bg-soft-grey transition-colors"
-            >
-              {pickText(COPY.product.startBatchCta, locale)}
-            </Link>
+            {activePrice === null ? (
+              <Link
+                href="/#contact"
+                data-testid="request-quote-cta"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider hover:bg-soft-grey transition-colors"
+              >
+                {pickText(COPY.product.requestQuoteCta, locale)}
+              </Link>
+            ) : (
+              <Link
+                href={`/order?product=${encodeURIComponent(product.slug)}`}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider hover:bg-soft-grey transition-colors"
+              >
+                {pickText(COPY.product.startBatchCta, locale)}
+              </Link>
+            )}
             <Link
               href="/size-guide"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[100px] border border-carbon/25 text-carbon text-xs uppercase tracking-wider hover:border-brick-red hover:text-brick-red transition-colors"

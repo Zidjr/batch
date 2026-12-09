@@ -38,7 +38,7 @@ export async function createAdminProduct(input: {
   description_en: string;
   description_ar: string;
   category: string;
-  base_price_egp: number;
+  base_price_egp: number | null;
   image_paths: string[];
   status: ProductStatus;
   visible: boolean;
@@ -48,8 +48,8 @@ export async function createAdminProduct(input: {
   if (!isSupabaseConfigured()) {
     return { data: null, error: "Supabase is not configured yet." };
   }
-  if (!(input.base_price_egp > 0)) {
-    return { data: null, error: "Price must be greater than 0 EGP." };
+  if (input.base_price_egp !== null && !(input.base_price_egp > 0)) {
+    return { data: null, error: "Price must be greater than 0 EGP or left TBC." };
   }
   const supabase = createClient();
   const { data, error } = await supabase

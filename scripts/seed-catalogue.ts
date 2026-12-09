@@ -1,5 +1,5 @@
 /**
- * Standalone idempotent CLI seed script for the 5 starter Batch products.
+ * Standalone idempotent CLI seed script for the 7 starter Batch products.
  * NEVER import this file from src/ or client code paths.
  *
  * Run manually when setting up a fresh Supabase database:
@@ -14,8 +14,9 @@ interface StarterProduct {
   description_en: string;
   description_ar: string;
   category: string;
-  base_price_egp: number;
-  compare_at_price_egp: number;
+  base_price_egp: number | null;
+  compare_at_price_egp: number | null;
+  image_paths: string[];
   status: "published";
   visible: boolean;
   featured: boolean;
@@ -35,6 +36,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     category: "ringer-tees",
     base_price_egp: 550,
     compare_at_price_egp: 700,
+    image_paths: ["/images/products/brown-white-ringer-t-shirt.svg"],
     status: "published",
     visible: true,
     featured: true,
@@ -52,6 +54,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     category: "ringer-tees",
     base_price_egp: 550,
     compare_at_price_egp: 700,
+    image_paths: ["/images/products/white-olive-ringer-t-shirt.svg"],
     status: "published",
     visible: true,
     featured: true,
@@ -69,6 +72,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     category: "shirts",
     base_price_egp: 600,
     compare_at_price_egp: 850,
+    image_paths: ["/images/products/blue-striped-shirt.svg"],
     status: "published",
     visible: true,
     featured: true,
@@ -85,6 +89,7 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     category: "baby-tees",
     base_price_egp: 350,
     compare_at_price_egp: 450,
+    image_paths: ["/images/products/black-baby-tee.svg"],
     status: "published",
     visible: true,
     featured: false,
@@ -101,11 +106,48 @@ const STARTER_PRODUCTS: StarterProduct[] = [
     category: "baby-tees",
     base_price_egp: 350,
     compare_at_price_egp: 450,
+    image_paths: ["/images/products/white-baby-tee.svg"],
     status: "published",
     visible: true,
     featured: false,
     sort_order: 5,
     colour: "White",
+  },
+  {
+    slug: "fw25-hoodie-set-brown",
+    name_en: "FW25 Hoodie Set — Brown",
+    name_ar: "طقم هودي FW25 — بني",
+    description_en:
+      "FW25 senior drop matching hoodie and sweatpants set in brown (price to be confirmed by owner).",
+    description_ar:
+      "طقم هودي وسويت بانتس FW25 باللون البني لدفعات التخرج (السعر قيد التأكيد من المالك).",
+    category: "hoodie-sets",
+    base_price_egp: null,
+    compare_at_price_egp: null,
+    image_paths: ["/images/products/fw25-hoodie-set-brown.svg"],
+    status: "published",
+    visible: true,
+    featured: true,
+    sort_order: 6,
+    colour: "Brown",
+  },
+  {
+    slug: "fw25-hoodie-set-black",
+    name_en: "FW25 Hoodie Set — Black",
+    name_ar: "طقم هودي FW25 — أسود",
+    description_en:
+      "FW25 senior drop matching hoodie and sweatpants set in black (price to be confirmed by owner).",
+    description_ar:
+      "طقم هودي وسويت بانتس FW25 باللون الأسود لدفعات التخرج (السعر قيد التأكيد من المالك).",
+    category: "hoodie-sets",
+    base_price_egp: null,
+    compare_at_price_egp: null,
+    image_paths: ["/images/products/fw25-hoodie-set-black.svg"],
+    status: "published",
+    visible: true,
+    featured: true,
+    sort_order: 7,
+    colour: "Black",
   },
 ];
 

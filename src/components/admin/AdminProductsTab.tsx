@@ -66,7 +66,7 @@ export function AdminProductsTab() {
 
     const map: Record<string, string> = {};
     for (const p of pRes.data) {
-      map[p.id] = String(p.base_price_egp);
+      map[p.id] = p.base_price_egp !== null ? String(p.base_price_egp) : "";
     }
     setPriceEdits(map);
     if (pRes.data.length > 0 && !tierProductId) {
@@ -83,6 +83,7 @@ export function AdminProductsTab() {
   async function handleCreateProduct(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const parsedPrice = price.trim() ? Number(price) : null;
     const res = await createAdminProduct({
       slug: slug.trim().toLowerCase(),
       name_en: nameEn.trim(),
@@ -90,7 +91,7 @@ export function AdminProductsTab() {
       description_en: descEn.trim(),
       description_ar: descAr.trim(),
       category: category.trim(),
-      base_price_egp: Number(price),
+      base_price_egp: parsedPrice,
       image_paths: imagePath.trim() ? [imagePath.trim()] : [],
       status,
       visible,
@@ -112,9 +113,10 @@ export function AdminProductsTab() {
 
   async function handleSaveProductPrice(product: Product) {
     setError(null);
-    const nextPrice = Number(priceEdits[product.id]);
-    if (!(nextPrice > 0)) {
-      setError("Price must be positive.");
+    const raw = (priceEdits[product.id] ?? "").trim();
+    const nextPrice = raw === "" ? null : Number(raw);
+    if (nextPrice !== null && !(nextPrice > 0)) {
+      setError("Price must be positive or left blank (TBC).");
       return;
     }
     const res = await updateAdminProduct(product.id, {
@@ -228,8 +230,8 @@ export function AdminProductsTab() {
           <input
             type="number"
             min={1}
-            required
             placeholder="Base Price (EGP)"
+            title="Leave blank if price is still TBC"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             className="px-3 py-2 rounded-[6px] border border-carbon/25 bg-cream-white text-xs"
@@ -299,7 +301,10 @@ export function AdminProductsTab() {
                 {p.name_en} · {p.name_ar}
               </p>
               <p className="text-xs text-press-black/75">
-                {p.slug} · {p.status} · {p.visible ? "Visible" : "Hidden"}
+                {p.slug} · {p.status} · {p.visible ? "Visible" : "Hidden"} ·{" "}
+                {p.base_price_egp !== null
+                  ? `LE ${p.base_price_egp}`
+                  : "Price TBC"}
               </p>
             </div>
 
@@ -307,7 +312,11 @@ export function AdminProductsTab() {
               <input
                 type="number"
                 data-testid={`edit-price-${p.slug}`}
-                value={priceEdits[p.id] ?? String(p.base_price_egp)}
+                placeholder="TBC"
+                value={
+                  priceEdits[p.id] ??
+                  (p.base_price_egp !== null ? String(p.base_price_egp) : "")
+                }
                 onChange={(e) =>
                   setPriceEdits((prev) => ({ ...prev, [p.id]: e.target.value }))
                 }

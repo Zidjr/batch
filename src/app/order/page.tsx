@@ -54,7 +54,10 @@ function OrderFormContent() {
       setProducts(res.data);
       if (res.data.length > 0) {
         const match = res.data.find((p) => p.slug === preselectSlug);
-        setSelectedProductId(match ? match.id : res.data[0].id);
+        const firstPriced = res.data.find((p) => p.base_price_egp !== null);
+        setSelectedProductId(
+          match ? match.id : (firstPriced?.id ?? res.data[0].id)
+        );
       }
     });
     return () => {
@@ -225,7 +228,10 @@ function OrderFormContent() {
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {locale === "ar" ? p.name_ar : p.name_en} (
-                  {pickText(COPY.shop.currency, locale)} {p.base_price_egp})
+                  {p.base_price_egp === null
+                    ? pickText(COPY.shop.priceTbc, locale)
+                    : `${pickText(COPY.shop.currency, locale)} ${p.base_price_egp}`}
+                  )
                 </option>
               ))}
             </select>
@@ -247,16 +253,53 @@ function OrderFormContent() {
               {variants.length === 0 ? (
                 <option value="">Default</option>
               ) : (
-                variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.size} · {v.colour} ({pickText(COPY.shop.currency, locale)}{" "}
-                    {v.price_egp})
-                  </option>
-                ))
+                variants.map((v) => {
+                  const vPrice =
+                    v.price_egp ??
+                    products.find((p) => p.id === selectedProductId)
+                      ?.base_price_egp ??
+                    null;
+                  return (
+                    <option key={v.id} value={v.id}>
+                      {v.size} · {v.colour} (
+                      {vPrice === null
+                        ? pickText(COPY.shop.priceTbc, locale)
+                        : `${pickText(COPY.shop.currency, locale)} ${vPrice}`}
+                      )
+                    </option>
+                  );
+                })
               )}
             </select>
           </div>
         </div>
+
+        {(() => {
+          const selProd =
+            products.find((p) => p.id === selectedProductId) ?? null;
+          const selVar =
+            variants.find((v) => v.id === selectedVariantId) ?? null;
+          const effectivePrice = selVar
+            ? (selVar.price_egp ?? selProd?.base_price_egp ?? null)
+            : (selProd?.base_price_egp ?? null);
+          if (!selProd || effectivePrice !== null) return null;
+          return (
+            <div
+              data-testid="order-price-tbc-notice"
+              className="bg-cream-white rounded-[6px] border border-brick-red p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <p className="text-xs text-press-black">
+                {pickText(COPY.product.priceTbcBanner, locale)}
+              </p>
+              <Link
+                href="/#contact"
+                className="shrink-0 inline-flex items-center px-4 py-1.5 rounded-[100px] border-2 border-brick-red text-brick-red text-xs uppercase tracking-wider"
+              >
+                {pickText(COPY.product.requestQuoteCta, locale)}
+              </Link>
+            </div>
+          );
+        })()}
 
         <div>
           <label
@@ -455,7 +498,19 @@ function OrderFormContent() {
 
         <button
           type="submit"
-          disabled={submitting || !configured || products.length === 0}
+          disabled={
+            submitting ||
+            !configured ||
+            products.length === 0 ||
+            (() => {
+              const selProd = products.find((p) => p.id === selectedProductId);
+              const selVar = variants.find((v) => v.id === selectedVariantId);
+              const effectivePrice = selVar
+                ? (selVar.price_egp ?? selProd?.base_price_egp ?? null)
+                : (selProd?.base_price_egp ?? null);
+              return effectivePrice === null;
+            })()
+          }
           className="px-8 py-3 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-sm uppercase tracking-wider disabled:opacity-50 cursor-pointer hover:bg-cream-white/80 transition-colors"
         >
           {submitting

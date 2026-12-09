@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Blue striped shirt slot">
+  <rect width="800" height="600" fill="#f2f2f2"/>
+  <rect x="24" y="24" width="752" height="552" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+  <path d="M295 148 L348 126 L400 156 L452 126 L505 148 L572 246 L516 276 L484 226 L484 434 L316 434 L316 226 L284 276 L228 246 Z" fill="#ffffff" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#2c5282" stroke-width="2" stroke-dasharray="6 4">
+    <line x1="342" y1="150" x2="342" y2="424"/>
+    <line x1="370" y1="158" x2="370" y2="424"/>
+    <line x1="400" y1="158" x2="400" y2="424"/>
+    <line x1="430" y1="158" x2="430" y2="424"/>
+    <line x1="458" y1="150" x2="458" y2="424"/>
+  </g>
+  <path d="M348 126 L400 174 L452 126" fill="none" stroke="#121212" stroke-width="2.5"/>
+  <rect x="44" y="44" width="212" height="32" rx="16" fill="#ffffff" stroke="#e82c2a" stroke-width="2"/>
+  <text x="150" y="65" font-family="monospace" font-size="13" font-weight="700" fill="#e82c2a" text-anchor="middle">SLOT · STRIPED SHIRT</text>
+  <text x="400" y="512" font-family="monospace" font-size="15" font-weight="700" fill="#121212" text-anchor="middle">BLUE STRIPED SHIRT · PHOTO READY</text>
+  <text x="400" y="538" font-family="monospace" font-size="12" fill="#212529" text-anchor="middle">SWAP IN assets/images/products/blue-striped-shirt.*</text>
+</svg>

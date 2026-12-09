@@ -18,6 +18,7 @@ export function SiteFooter() {
               alt=""
               width={26}
               height={26}
+              loading="eager"
               className="w-6 h-6"
             />
             <span className="font-display font-black text-2xl tracking-[0.02em] uppercase leading-none">

@@ -89,9 +89,63 @@ export const COPY = {
       ar: "من YCM إلى Batch — من قلب مشاركاتنا في بازار Broke Millionaires بالقاهرة.",
     },
     empty: {
-      en: "Past-batch photos will appear here once uploaded by the owner.",
-      ar: "ستظهر صور الدفعات السابقة هنا فور إضافتها من المالك.",
+      en: "Swap-ready editorial frames below — final batch photography is managed from the gallery slots or owner admin panel.",
+      ar: "إطارات جاهزة لتبديل صور الدفعات السابقة — تُدار الصور النهائية من ملفات الصور أو لوحة التحكم.",
     },
+    slotCaptions: [
+      {
+        en: "Cairo Senior Batches · Custom embroidery & DTF mockups ready to drop",
+        ar: "دفعات تخرج القاهرة · تطريز وطباعة مخصصة جاهزة للتنفيذ",
+      },
+      {
+        en: "Proof-First Workflow · Every drop approved before sewing starts",
+        ar: "اعتماد البروفة أولاً · كل تصميم يعتمد قبل بدء الإنتاج",
+      },
+      {
+        en: "Broke Millionaires Roots · Streetwear cuts built for graduating classes",
+        ar: "جذور Broke Millionaires · قصّات ستريت وير مصممة لدفعات التخرج",
+      },
+    ],
+  },
+  deliveryPolicy: {
+    heading: {
+      en: "DELIVERY & PRODUCTION POLICY",
+      ar: "سياسة التسليم والإنتاج",
+    },
+    subtitle: {
+      en: "Designed for senior classes in Cairo. Clear milestones, swap-ready policy visual, and full owner control in Admin Settings.",
+      ar: "مصممة لدفعات التخرج بالقاهرة. خطوات واضحة وإطار جاهز لصورة السياسة مع تحكم كامل من لوحة الإدارة.",
+    },
+    points: [
+      {
+        title: { en: "Cairo Zones & Campus Handoff", ar: "مناطق القاهرة والتسليم الجامعي" },
+        body: {
+          en: "Group delivery or campus pickup zones are configured by the owner in Admin Settings.",
+          ar: "يحدد المالك مناطق التوصيل أو الاستلام الجامعي من إعدادات لوحة التحكم.",
+        },
+      },
+      {
+        title: { en: "Proof Gate Before Production", ar: "اعتماد البروفة قبل التصنيع" },
+        body: {
+          en: "No batch enters production or delivery before the customer approves the design proof.",
+          ar: "لا يدخل أي طلب مرحلة التصنيع أو التسليم قبل اعتماد العميل لبروفة التصميم.",
+        },
+      },
+      {
+        title: { en: "InstaPay Deposit Only", ar: "الدفع عبر إنستاباي فقط" },
+        body: {
+          en: "Transfers are sent via InstaPay and verified manually by the owner after checking the bank app.",
+          ar: "يتم التحويل عبر إنستاباي فقط ويراجعه المالك يدوياً قبل تأكيد الدفع.",
+        },
+      },
+      {
+        title: { en: "Production Lead Time", ar: "مدة الإنتاج" },
+        body: {
+          en: "Production turnaround days are set by the owner per drop once sizes and proof are confirmed.",
+          ar: "يحدد المالك أيام التنفيذ لكل دفعة بعد تأكيد المقاسات والبروفة.",
+        },
+      },
+    ],
   },
   faq: {
     heading: {
@@ -151,13 +205,30 @@ export const COPY = {
     viewProduct: { en: "View piece", ar: "عرض التفاصيل" },
     currency: { en: "LE", ar: "ج.م" },
     was: { en: "was", ar: "كان" },
+    priceTbc: { en: "Price TBC", ar: "السعر قيد التأكيد" },
+    slotsPreviewHeading: {
+      en: "Ready-to-Swap Visual Slots",
+      ar: "قوالب صور المنتجات الجاهزة للتبديل",
+    },
+    slotsPreviewNote: {
+      en: "Live prices & catalogue items load from Supabase once connected. Every image slot below maps directly to assets/images/products/.",
+      ar: "تُحمل الأسعار والمنتجات مباشرة من Supabase عند الاتصال. كل صورة أدناه مرتبطة بمجلد assets/images/products/.",
+    },
   },
   product: {
     backToShop: { en: "Back to Shop", ar: "العودة للمتجر" },
     notFound: { en: "Product not found", ar: "المنتج غير موجود" },
     photoPlaceholder: {
-      en: "Product photos to be uploaded by owner",
-      ar: "صور المنتج ستُضاف من المالك",
+      en: "Product photos ready to swap",
+      ar: "صور المنتج جاهزة للتبديل",
+    },
+    priceTbcBanner: {
+      en: "Price for this piece is not confirmed yet — contact the Batch team for a custom drop quote.",
+      ar: "لم يتم تأكيد سعر هذه القطعة بعد — تواصل مع فريق Batch للحصول على عرض سعر لدفعتك.",
+    },
+    requestQuoteCta: {
+      en: "Request Batch Quote",
+      ar: "اطلب عرض سعر للدفعة",
     },
     variantsLabel: { en: "Colour / Variant", ar: "اللون / النوع" },
     sizeLabel: { en: "Size", ar: "المقاس" },
@@ -368,6 +439,13 @@ export const COPY = {
       rise: { en: "Rise", ar: "الارتفاع" },
       length: { en: "Length", ar: "الطول" },
       waist: { en: "Waist", ar: "الوسط" },
+    },
+    fw25HoodieSet: {
+      title: { en: "FW25 Hoodie Set (cm)", ar: "طقم هودي FW25 (سم)" },
+      hoodieLength: { en: "Hoodie length", ar: "طول الهودي" },
+      hoodieWidth: { en: "Hoodie width", ar: "عرض الهودي" },
+      pantsLength: { en: "Pants length", ar: "طول البنطلون" },
+      pantsWaist: { en: "Pants waist", ar: "وسط البنطلون" },
     },
   },
   footer: {
