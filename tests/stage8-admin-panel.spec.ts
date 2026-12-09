@@ -1,0 +1,421 @@
+import { expect, test } from "@playwright/test";
+import { spawn, type ChildProcess } from "node:child_process";
+
+const ROOT = process.cwd();
+
+async function waitForServer(url: string, timeoutMs = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 200) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", () => {
+  test("dashboard paid revenue, product create/edit/delete -> shop sync, discounts/messages/FAQ/settings/CSV, and non-admin 403 probes", async ({
+    page,
+  }) => {
+    const port = 3020;
+    const serverProc: ChildProcess = spawn(
+      "npx",
+      ["next", "dev", "-p", String(port), "-H", "127.0.0.1"],
+      {
+        cwd: ROOT,
+        env: {
+          ...process.env,
+          NEXT_PUBLIC_SUPABASE_URL: "https://test-batch.supabase.co",
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+        },
+        stdio: "ignore",
+      }
+    );
+
+    try {
+      await waitForServer(`http://127.0.0.1:${port}/admin/login`);
+
+      let currentRole: "none" | "admin" = "none";
+
+      const products: Array<Record<string, unknown>> = [
+        {
+          id: "prod-1",
+          slug: "brown-white-ringer-t-shirt",
+          name_en: "Brown-white Ringer T-shirt",
+          name_ar: "تيشيرت رينجر بني وأبيض",
+          description_en: "",
+          description_ar: "",
+          category: "ringer-tees",
+          base_price_egp: 550,
+          compare_at_price_egp: 700,
+          image_paths: [],
+          status: "published",
+          visible: true,
+          featured: true,
+          sort_order: 1,
+        },
+      ];
+
+      const orders = [
+        {
+          id: "ord-paid",
+          code: "BCH-8001PD",
+          customer_name: "Paid Student",
+          customer_phone: "01011110001",
+          university: "Cairo University",
+          faculty: "Pharmacy",
+          batch_year: "2026",
+          status: "approved",
+          deposit_percent: 50,
+          total_egp: 1100,
+          deposit_due_egp: 550,
+          paid_status: "paid",
+          payment_method: "instapay",
+          receipt_file_path: "",
+          address: "Dokki",
+          notes: "Pick up",
+          created_at: new Date().toISOString(),
+        },
+        {
+          id: "ord-unpaid",
+          code: "BCH-8002UN",
+          customer_name: "Unpaid Student",
+          customer_phone: "01011110002",
+          university: "ASU",
+          faculty: "Commerce",
+          batch_year: "2026",
+          status: "new",
+          deposit_percent: 50,
+          total_egp: 900,
+          deposit_due_egp: 450,
+          paid_status: "awaiting_verification",
+          payment_method: "instapay",
+          receipt_file_path: "",
+          address: "",
+          notes: "",
+          created_at: new Date().toISOString(),
+        },
+      ];
+
+      const discounts: Array<Record<string, unknown>> = [];
+      const faqs: Array<Record<string, unknown>> = [];
+      const messages = [
+        {
+          id: "msg-1",
+          name: "Youssef",
+          phone: "01022223333",
+          text: "Need 40 hoodies for Senior CS",
+          status: "new",
+          created_at: new Date().toISOString(),
+        },
+      ];
+      const settingsMap = new Map<string, Record<string, unknown>>([
+        ["whatsapp_number", { key: "whatsapp_number", value_json: { number: "201000000000" }, is_public: true }],
+        ["instapay_details", { key: "instapay_details", value_json: { handle: "batch@instapay", number: "01000000000", qr_path: "" }, is_public: true }],
+        ["deposit_percent", { key: "deposit_percent", value_json: { percent: 50 }, is_public: true }],
+      ]);
+
+      await page.route("https://test-batch.supabase.co/**", async (route) => {
+        const req = route.request();
+        const reqUrl = new URL(req.url());
+        const pathname = reqUrl.pathname;
+        const method = req.method();
+
+        if (pathname.endsWith("/auth/v1/token")) {
+          currentRole = "admin";
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              access_token: "admin-jwt",
+              token_type: "bearer",
+              expires_in: 3600,
+              refresh_token: "refresh-token",
+              user: {
+                id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                email: "owner@example.com",
+                app_metadata: { role: "admin" },
+                aud: "authenticated",
+                role: "authenticated",
+              },
+            }),
+          });
+          return;
+        }
+
+        if (pathname.endsWith("/auth/v1/user")) {
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 401, body: JSON.stringify({ message: "Not logged in" }) });
+            return;
+          }
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+              email: "owner@example.com",
+              app_metadata: { role: "admin" },
+              aud: "authenticated",
+              role: "authenticated",
+            }),
+          });
+          return;
+        }
+
+        if (pathname.endsWith("/auth/v1/logout")) {
+          currentRole = "none";
+          await route.fulfill({ status: 204, body: "" });
+          return;
+        }
+
+        if (pathname.endsWith("/rest/v1/rpc/get_my_admin_status")) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify(currentRole === "admin"),
+          });
+          return;
+        }
+
+        if (pathname.endsWith("/rest/v1/orders")) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify(currentRole === "admin" ? orders : []),
+          });
+          return;
+        }
+
+        if (pathname.endsWith("/rest/v1/products")) {
+          if (method === "GET") {
+            const visFilter = reqUrl.searchParams.get("visible");
+            const out =
+              visFilter === "eq.true"
+                ? products.filter((p) => p.visible === true)
+                : products;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify(out),
+            });
+            return;
+          }
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          if (method === "POST") {
+            const body = req.postDataJSON() as Record<string, unknown>;
+            const created = { id: `prod-${products.length + 1}`, ...body };
+            products.push(created);
+            await route.fulfill({
+              status: 201,
+              contentType: "application/json",
+              body: JSON.stringify(created),
+            });
+            return;
+          }
+          if (method === "PATCH") {
+            const idFilter = reqUrl.searchParams.get("id")?.replace("eq.", "");
+            const body = req.postDataJSON() as Record<string, unknown>;
+            const target = products.find((p) => p.id === idFilter);
+            if (target) Object.assign(target, body);
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify(target ?? null),
+            });
+            return;
+          }
+          if (method === "DELETE") {
+            const idFilter = reqUrl.searchParams.get("id")?.replace("eq.", "");
+            const idx = products.findIndex((p) => p.id === idFilter);
+            if (idx >= 0) products.splice(idx, 1);
+            await route.fulfill({ status: 204, body: "" });
+            return;
+          }
+        }
+
+        if (pathname.endsWith("/rest/v1/discount_codes")) {
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          if (method === "GET") {
+            await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(discounts) });
+            return;
+          }
+          if (method === "POST") {
+            const body = req.postDataJSON() as Record<string, unknown>;
+            const created = { id: `dc-${discounts.length + 1}`, used_count: 0, ...body };
+            discounts.push(created);
+            await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(created) });
+            return;
+          }
+        }
+
+        if (pathname.endsWith("/rest/v1/messages")) {
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(messages) });
+          return;
+        }
+
+        if (pathname.endsWith("/rest/v1/faqs")) {
+          if (method === "GET") {
+            await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(faqs) });
+            return;
+          }
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          if (method === "POST") {
+            const body = req.postDataJSON() as Record<string, unknown>;
+            faqs.push({ id: `faq-${faqs.length + 1}`, ...body });
+            await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(faqs[faqs.length - 1]) });
+            return;
+          }
+        }
+
+        if (pathname.endsWith("/rest/v1/settings")) {
+          if (method === "GET") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify(Array.from(settingsMap.values())),
+            });
+            return;
+          }
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          if (method === "POST") {
+            const body = req.postDataJSON() as { key: string; value_json: Record<string, unknown>; is_public: boolean };
+            settingsMap.set(body.key, body);
+            await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(body) });
+            return;
+          }
+        }
+
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
+      });
+
+      // Admin logs in
+      await page.goto(`http://127.0.0.1:${port}/admin/login`);
+      await page.fill("#admin-email", "owner@example.com");
+      await page.fill("#admin-password", "owner-pass");
+      await page.getByRole("button", { name: "Sign In" }).click();
+      await expect(page).toHaveURL(/\/admin\/?$/);
+
+      // 1. Dashboard shows PAID-ONLY revenue (1100, NOT 2000)
+      await expect(page.getByTestId("dashboard-paid-revenue")).toHaveText("LE 1100");
+
+      // Export Orders CSV
+      await page.getByTestId("export-orders-csv").click();
+      await expect(page.getByTestId("exported-csv-preview")).toContainText("BCH-8001PD");
+
+      // 2. Products CRUD: Create -> verify on /shop -> Edit price -> verify on /shop -> Delete -> gone from /shop while orders remain
+      await page.getByTestId("admin-tab-products").click();
+      const form = page.getByTestId("new-product-form");
+      await form.locator('input[placeholder*="Slug"]').fill("senior-zip-hoodie");
+      await form.locator('input[placeholder="Name (English)"]').fill("Senior Zip Hoodie");
+      await form.locator('input[placeholder="Name (Arabic)"]').fill("هودي سحاب للتخرج");
+      await form.locator('input[placeholder="Base Price (EGP)"]').fill("750");
+      await form.getByRole("button", { name: "Create Product" }).click();
+      await expect(page.getByTestId("admin-product-senior-zip-hoodie")).toBeVisible();
+
+      // Create discount code
+      await page.getByTestId("new-discount-code").fill("GRAD10");
+      await page.getByTestId("create-discount-btn").click();
+      await expect(page.locator("main")).toContainText("GRAD10 (10% off");
+
+      // Check /shop shows newly created product
+      await page.goto(`http://127.0.0.1:${port}/shop`);
+      await expect(page.getByTestId("product-card-senior-zip-hoodie")).toContainText("LE 750");
+
+      // Edit price in Admin -> verify /shop updates
+      await page.goto(`http://127.0.0.1:${port}/admin`);
+      await page.getByTestId("admin-tab-products").click();
+      await page.getByTestId("edit-price-senior-zip-hoodie").fill("790");
+      await page.getByTestId("save-product-senior-zip-hoodie").click();
+
+      await page.goto(`http://127.0.0.1:${port}/shop`);
+      await expect(page.getByTestId("product-card-senior-zip-hoodie")).toContainText("LE 790");
+
+      // Delete product with confirmation -> gone from /shop, past order still exists
+      await page.goto(`http://127.0.0.1:${port}/admin`);
+      await page.getByTestId("admin-tab-products").click();
+      await page.getByTestId("delete-product-senior-zip-hoodie").click();
+      await page.getByTestId("confirm-delete-product-senior-zip-hoodie").click();
+      await expect(page.getByTestId("admin-product-senior-zip-hoodie")).toHaveCount(0);
+
+      await page.getByTestId("admin-tab-orders").click();
+      await expect(page.getByTestId("admin-order-BCH-8001PD")).toBeVisible();
+
+      // 3. Messages inbox with WhatsApp link
+      await page.getByTestId("admin-tab-messages").click();
+      const waLink = page.getByRole("link", { name: "Reply via WhatsApp" });
+      await expect(waLink).toHaveAttribute("href", "https://wa.me/201022223333");
+
+      // 4. Bilingual FAQ creation
+      await page.getByTestId("admin-tab-content").click();
+      await page.getByTestId("faq-question-en").fill("How long does production take?");
+      await page.getByTestId("faq-question-ar").fill("كم يستغرق التصنيع؟");
+      await page.getByTestId("faq-answer-en").fill("14 days after proof approval.");
+      await page.getByTestId("faq-answer-ar").fill("١٤ يوماً بعد اعتماد البروفة.");
+      await page.getByTestId("add-faq-btn").click();
+      await expect(page.locator("main")).toContainText("How long does production take?");
+
+      // 5. Settings save
+      await page.getByTestId("admin-tab-settings").click();
+      await page.getByTestId("setting-instapay-handle").fill("batch-cairo@instapay");
+      await page.getByTestId("save-settings-btn").click();
+      await expect(page.getByTestId("settings-saved-notice")).toBeVisible();
+
+      // Sign out and run NEGATIVE non-admin 403 probes on admin mutations
+      await page.getByTestId("admin-signout").click();
+      await expect(page).toHaveURL(/\/admin\/login/);
+
+      const probes = await page.evaluate(async () => {
+        const headers = {
+          "Content-Type": "application/json",
+          apikey: "test-anon-key",
+        };
+        const prodPost = await fetch("https://test-batch.supabase.co/rest/v1/products", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ slug: "hacked", base_price_egp: 1 }),
+        });
+        const dcPost = await fetch("https://test-batch.supabase.co/rest/v1/discount_codes", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ code: "FREE100", percent: 100 }),
+        });
+        const setPost = await fetch("https://test-batch.supabase.co/rest/v1/settings", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ key: "instapay_details", value_json: { handle: "hacker" }, is_public: true }),
+        });
+        return {
+          prodStatus: prodPost.status,
+          dcStatus: dcPost.status,
+          setStatus: setPost.status,
+        };
+      });
+
+      expect(probes.prodStatus).toBe(403);
+      expect(probes.dcStatus).toBe(403);
+      expect(probes.setStatus).toBe(403);
+    } finally {
+      serverProc.kill("SIGTERM");
+    }
+  });
+});

@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import { AdminGate } from "@/components/AdminGate";
+import { AdminContentTab } from "@/components/admin/AdminContentTab";
+import { AdminMessagesTab } from "@/components/admin/AdminMessagesTab";
+import { AdminOrdersTab } from "@/components/admin/AdminOrdersTab";
+import { AdminProductsTab } from "@/components/admin/AdminProductsTab";
+import { AdminSettingsTab } from "@/components/admin/AdminSettingsTab";
 import {
   adminConfirmPayment,
   fetchAdminOrdersWithReceipts,
@@ -14,22 +18,21 @@ import {
 } from "@/lib/supabase/proofs";
 import type { OrderStatus } from "@/types/database";
 
-function AdminOrdersPanel({
+type AdminTab = "orders" | "products" | "messages" | "content" | "settings";
+
+function AdminControlRoom({
   email,
   onSignOut,
 }: {
   email: string;
   onSignOut: () => Promise<void>;
 }) {
+  const [activeTab, setActiveTab] = useState<AdminTab>("orders");
   const [orders, setOrders] = useState<AdminOrderWithReceipt[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [proofGateError, setProofGateError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [proofFiles, setProofFiles] = useState<Record<string, File | null>>({});
-  const [proofComments, setProofComments] = useState<Record<string, string>>(
-    {}
-  );
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -62,28 +65,25 @@ function AdminOrdersPanel({
     await loadOrders();
   }
 
-  async function handleSendProof(orderId: string, orderCode: string) {
+  async function handleSendProof(
+    orderId: string,
+    orderCode: string,
+    file: File | null,
+    comment: string
+  ) {
     setError(null);
     setProofGateError(null);
-    const file = proofFiles[orderId];
     if (!file) {
       setError(`Select a proof file for ${orderCode} first.`);
       return;
     }
     setBusyId(orderId);
-    const res = await adminUploadAndSendProof(
-      orderId,
-      orderCode,
-      file,
-      proofComments[orderId] ?? ""
-    );
+    const res = await adminUploadAndSendProof(orderId, orderCode, file, comment);
     setBusyId(null);
     if (res.error) {
       setError(res.error);
       return;
     }
-    setProofFiles((prev) => ({ ...prev, [orderId]: null }));
-    setProofComments((prev) => ({ ...prev, [orderId]: "" }));
     await loadOrders();
   }
 
@@ -102,6 +102,16 @@ function AdminOrdersPanel({
     }
     await loadOrders();
   }
+
+  const paidRevenueEgp = orders
+    .filter((o) => o.paid_status === "paid")
+    .reduce((sum, o) => sum + Number(o.total_egp || 0), 0);
+  const awaitingCount = orders.filter(
+    (o) => o.paid_status === "awaiting_verification"
+  ).length;
+  const inProductionCount = orders.filter(
+    (o) => o.status === "in_production"
+  ).length;
 
   return (
     <main className="w-full flex-1 bg-cream-white">
@@ -132,6 +142,72 @@ function AdminOrdersPanel({
           </button>
         </div>
 
+        {/* Dashboard Summary (Paid Revenue ONLY) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
+            <p className="text-[11px] uppercase text-press-black/75">
+              Total Orders
+            </p>
+            <p className="text-2xl text-carbon">{orders.length}</p>
+          </div>
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
+            <p className="text-[11px] uppercase text-press-black/75">
+              Paid Revenue
+            </p>
+            <p
+              data-testid="dashboard-paid-revenue"
+              className="text-2xl text-carbon"
+            >
+              LE {paidRevenueEgp}
+            </p>
+          </div>
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
+            <p className="text-[11px] uppercase text-press-black/75">
+              Awaiting Payment Check
+            </p>
+            <p className="text-2xl text-brick-red">{awaitingCount}</p>
+          </div>
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
+            <p className="text-[11px] uppercase text-press-black/75">
+              In Production
+            </p>
+            <p className="text-2xl text-carbon">{inProductionCount}</p>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div
+          role="tablist"
+          aria-label="Admin sections"
+          className="flex flex-wrap gap-2 border-b border-carbon/15 pb-4"
+        >
+          {(
+            [
+              ["orders", "Orders"],
+              ["products", "Products & Pricing"],
+              ["messages", "Messages"],
+              ["content", "Content"],
+              ["settings", "Settings"],
+            ] as const
+          ).map(([tabKey, label]) => (
+            <button
+              key={tabKey}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tabKey}
+              data-testid={`admin-tab-${tabKey}`}
+              onClick={() => setActiveTab(tabKey)}
+              className={`px-5 py-2 rounded-[100px] text-xs uppercase tracking-wider cursor-pointer transition-colors ${
+                activeTab === tabKey
+                  ? "border-2 border-brick-red text-brick-red bg-soft-grey"
+                  : "border border-carbon/25 text-carbon bg-cream-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <p role="alert" className="text-xs text-brick-red">
             {error}
@@ -148,207 +224,21 @@ function AdminOrdersPanel({
           </div>
         )}
 
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl text-carbon uppercase">
-              Orders, Proofs &amp; InstaPay Verification
-            </h2>
-            <button
-              type="button"
-              onClick={loadOrders}
-              className="px-4 py-1.5 rounded-[100px] border border-carbon/25 text-xs uppercase tracking-wider text-carbon cursor-pointer"
-            >
-              Refresh
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-8 text-sm text-press-black">
-              Loading orders...
-            </div>
-          ) : orders.length === 0 ? (
-            <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-8 text-sm text-press-black">
-              No orders yet.
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {orders.map((order) => (
-                <div
-                  key={order.id}
-                  data-testid={`admin-order-${order.code}`}
-                  className="bg-soft-grey rounded-[6px] border border-carbon/15 p-5 space-y-4"
-                >
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="text-xl font-display font-black text-carbon">
-                          {order.code}
-                        </span>
-                        <span
-                          data-testid={`admin-order-status-${order.code}`}
-                          className="px-3 py-0.5 rounded-[100px] border border-carbon/25 bg-cream-white text-xs uppercase text-carbon"
-                        >
-                          {order.status}
-                        </span>
-                        <span
-                          data-testid={`admin-paid-status-${order.code}`}
-                          className={`px-3 py-0.5 rounded-[100px] border text-xs uppercase ${
-                            order.paid_status === "paid"
-                              ? "border-carbon bg-cream-white text-carbon"
-                              : "border-brick-red bg-cream-white text-brick-red"
-                          }`}
-                        >
-                          {order.paid_status}
-                        </span>
-                      </div>
-
-                      <p className="text-sm text-press-black">
-                        {order.customer_name} · {order.customer_phone}
-                        {order.university ? ` · ${order.university}` : ""}
-                      </p>
-                      <p className="text-xs text-press-black/80">
-                        Total: LE {order.total_egp} · Deposit due (
-                        {order.deposit_percent}%): LE {order.deposit_due_egp}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      {order.receipt_signed_url ? (
-                        <a
-                          href={order.receipt_signed_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-cream-white rounded-[6px] border border-carbon/20 p-1.5"
-                        >
-                          <Image
-                            src={order.receipt_signed_url}
-                            alt={`Receipt for ${order.code}`}
-                            width={56}
-                            height={56}
-                            unoptimized
-                            className="w-14 h-14 object-cover rounded-[4px]"
-                          />
-                          <span className="text-xs uppercase text-carbon px-2">
-                            View Receipt
-                          </span>
-                        </a>
-                      ) : (
-                        <span className="text-xs text-press-black/60">
-                          No receipt uploaded
-                        </span>
-                      )}
-
-                      {order.paid_status !== "paid" && (
-                        <button
-                          type="button"
-                          data-testid={`confirm-paid-${order.code}`}
-                          disabled={busyId === order.id}
-                          onClick={() => handleConfirmPaid(order.id)}
-                          className="px-5 py-2 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider cursor-pointer hover:bg-cream-white/80 disabled:opacity-50"
-                        >
-                          {busyId === order.id
-                            ? "Confirming..."
-                            : "Confirm InstaPay Paid"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Proof Upload + Approval-Gated Pipeline Controls */}
-                  <div className="border-t border-carbon/15 pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-end">
-                    <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
-                      <div className="flex-1">
-                        <label
-                          htmlFor={`proof-file-${order.code}`}
-                          className="block text-[11px] uppercase text-carbon mb-1"
-                        >
-                          Upload Mockup / Proof
-                        </label>
-                        <input
-                          id={`proof-file-${order.code}`}
-                          data-testid={`proof-file-${order.code}`}
-                          type="file"
-                          accept=".png,.jpg,.jpeg,.webp,.svg,.pdf"
-                          onChange={(e) =>
-                            setProofFiles((prev) => ({
-                              ...prev,
-                              [order.id]: e.target.files?.[0] ?? null,
-                            }))
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-[6px] border border-carbon/25 bg-cream-white text-xs"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        data-testid={`proof-comment-${order.code}`}
-                        placeholder="Proof note"
-                        value={proofComments[order.id] ?? ""}
-                        onChange={(e) =>
-                          setProofComments((prev) => ({
-                            ...prev,
-                            [order.id]: e.target.value,
-                          }))
-                        }
-                        className="px-3 py-1.5 rounded-[6px] border border-carbon/25 bg-cream-white text-xs"
-                      />
-                      <button
-                        type="button"
-                        data-testid={`send-proof-${order.code}`}
-                        disabled={busyId === order.id}
-                        onClick={() => handleSendProof(order.id, order.code)}
-                        className="px-4 py-2 rounded-[100px] border border-carbon text-carbon bg-cream-white text-xs uppercase tracking-wider cursor-pointer"
-                      >
-                        Send Proof
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 lg:justify-end">
-                      <button
-                        type="button"
-                        data-testid={`move-in-production-${order.code}`}
-                        disabled={busyId === order.id}
-                        onClick={() =>
-                          handleTransitionStatus(order.id, "in_production")
-                        }
-                        className="px-4 py-2 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider cursor-pointer"
-                      >
-                        Move to In Production
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === order.id}
-                        onClick={() => handleTransitionStatus(order.id, "ready")}
-                        className="px-4 py-2 rounded-[100px] border border-carbon/30 text-carbon bg-cream-white text-xs uppercase tracking-wider cursor-pointer"
-                      >
-                        Ready
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === order.id}
-                        onClick={() =>
-                          handleTransitionStatus(order.id, "delivered")
-                        }
-                        className="px-4 py-2 rounded-[100px] border border-carbon/30 text-carbon bg-cream-white text-xs uppercase tracking-wider cursor-pointer"
-                      >
-                        Delivered
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === order.id}
-                        onClick={() =>
-                          handleTransitionStatus(order.id, "cancelled")
-                        }
-                        className="px-4 py-2 rounded-[100px] border border-carbon/20 text-press-black bg-cream-white text-xs uppercase tracking-wider cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        {activeTab === "orders" && (
+          <AdminOrdersTab
+            orders={orders}
+            loading={loading}
+            busyId={busyId}
+            onRefresh={loadOrders}
+            onConfirmPaid={handleConfirmPaid}
+            onSendProof={handleSendProof}
+            onTransitionStatus={handleTransitionStatus}
+          />
+        )}
+        {activeTab === "products" && <AdminProductsTab />}
+        {activeTab === "messages" && <AdminMessagesTab />}
+        {activeTab === "content" && <AdminContentTab />}
+        {activeTab === "settings" && <AdminSettingsTab />}
       </div>
     </main>
   );
@@ -358,7 +248,7 @@ export default function AdminDashboardPage() {
   return (
     <AdminGate>
       {({ email, onSignOut }) => (
-        <AdminOrdersPanel email={email} onSignOut={onSignOut} />
+        <AdminControlRoom email={email} onSignOut={onSignOut} />
       )}
     </AdminGate>
   );
