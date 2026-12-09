@@ -271,6 +271,37 @@ export const COPY = {
       en: "Pay via InstaPay / Upload Receipt",
       ar: "الدفع عبر إنستاباي / رفع الإيصال",
     },
+    proofTitle: {
+      en: "Design Proof Review",
+      ar: "مراجعة بروفة التصميم",
+    },
+    proofSteps: {
+      uploaded: { en: "Uploaded", ar: "تم رفع التصميم" },
+      proofReady: { en: "Proof Ready", ar: "البروفة جاهزة" },
+      approved: { en: "Approved", ar: "تم الاعتماد" },
+      inProduction: { en: "In Production", ar: "قيد التصنيع" },
+    },
+    noProofYet: {
+      en: "No proof sent by owner yet. Production stays locked until you approve a proof.",
+      ar: "لم يرسل المالك البروفة بعد. يظل التصنيع مقفولاً حتى تعتمد البروفة.",
+    },
+    approveProofBtn: {
+      en: "Approve Proof",
+      ar: "اعتماد البروفة",
+    },
+    requestChangesBtn: {
+      en: "Request Changes",
+      ar: "طلب تعديلات",
+    },
+    changeCommentLabel: {
+      en: "Requested changes (optional for approval, required for changes)",
+      ar: "ملاحظات التعديل (اختياري للاعتماد، مطلوب للتعديل)",
+    },
+    proofStatusLabels: {
+      sent: { en: "Proof Ready for Your Approval", ar: "البروفة جاهزة للاعتماد" },
+      approved: { en: "Approved", ar: "معتمدة" },
+      changes_requested: { en: "Changes Requested", ar: "تم طلب تعديلات" },
+    },
   },
   checkout: {
     heading: { en: "INSTAPAY CHECKOUT", ar: "الدفع عبر إنستاباي" },

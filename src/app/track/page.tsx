@@ -3,13 +3,14 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { SketchBoxIcon } from "@/components/SketchIcons";
+import { SketchBoxIcon, SketchProofStampIcon } from "@/components/SketchIcons";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
   trackOrderByCodeAndPhone,
   type TrackedOrderBundle,
 } from "@/lib/supabase/orders";
+import { submitCustomerProofDecision } from "@/lib/supabase/proofs";
 
 const PIPELINE_STEPS = [
   "new",
@@ -30,10 +31,15 @@ function TrackOrderContent() {
   const [bundle, setBundle] = useState<TrackedOrderBundle | null>(null);
   const [notFound, setNotFound] = useState(false);
 
+  const [proofComment, setProofComment] = useState("");
+  const [proofBusy, setProofBusy] = useState(false);
+  const [proofError, setProofError] = useState<string | null>(null);
+
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setNotFound(false);
+    setProofError(null);
     const res = await trackOrderByCodeAndPhone(code, phone);
     setLoading(false);
 
@@ -46,6 +52,39 @@ function TrackOrderContent() {
     setBundle(res.data);
   }
 
+  async function handleProofDecision(
+    proofId: string,
+    decision: "approved" | "changes_requested"
+  ) {
+    if (!bundle?.order) return;
+    setProofError(null);
+    if (decision === "changes_requested" && !proofComment.trim()) {
+      setProofError("Please enter a comment describing the requested changes.");
+      return;
+    }
+
+    setProofBusy(true);
+    const res = await submitCustomerProofDecision(
+      bundle.order.code,
+      phone,
+      proofId,
+      decision,
+      proofComment
+    );
+    setProofBusy(false);
+
+    if (res.error) {
+      setProofError(res.error);
+      return;
+    }
+
+    setProofComment("");
+    const refreshed = await trackOrderByCodeAndPhone(bundle.order.code, phone);
+    if (refreshed.data) {
+      setBundle(refreshed.data);
+    }
+  }
+
   const order = bundle?.order;
   const activeStepIdx = order
     ? PIPELINE_STEPS.indexOf(order.status as (typeof PIPELINE_STEPS)[number])
@@ -53,6 +92,32 @@ function TrackOrderContent() {
   const balanceDue = order
     ? Math.max(0, Number(order.total_egp) - Number(order.deposit_due_egp))
     : 0;
+  const latestProof = bundle?.proofs?.[0] ?? null;
+
+  const proofProgress = [
+    {
+      label: COPY.track.proofSteps.uploaded,
+      done: Boolean(order?.design_file_path || latestProof),
+    },
+    {
+      label: COPY.track.proofSteps.proofReady,
+      done: Boolean(latestProof),
+    },
+    {
+      label: COPY.track.proofSteps.approved,
+      done:
+        latestProof?.status === "approved" ||
+        ["approved", "in_production", "ready", "delivered"].includes(
+          order?.status ?? ""
+        ),
+    },
+    {
+      label: COPY.track.proofSteps.inProduction,
+      done: ["in_production", "ready", "delivered"].includes(
+        order?.status ?? ""
+      ),
+    },
+  ];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
@@ -228,6 +293,117 @@ function TrackOrderContent() {
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Design Proof Review & Approval Gate */}
+          <div
+            data-testid="proof-review-panel"
+            className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4"
+          >
+            <div className="flex items-center gap-2.5 text-carbon">
+              <SketchProofStampIcon className="w-6 h-6" />
+              <h2 className="text-xl uppercase">
+                {pickText(COPY.track.proofTitle, locale)}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {proofProgress.map((p) => (
+                <span
+                  key={p.label.en}
+                  className={`px-3.5 py-1 rounded-[100px] text-xs uppercase ${
+                    p.done
+                      ? "border border-carbon bg-cream-white text-carbon"
+                      : "border border-carbon/20 bg-cream-white/50 text-press-black/50"
+                  }`}
+                >
+                  {pickText(p.label, locale)}
+                </span>
+              ))}
+            </div>
+
+            {!latestProof ? (
+              <p className="text-xs text-press-black">
+                {pickText(COPY.track.noProofYet, locale)}
+              </p>
+            ) : (
+              <div className="bg-cream-white rounded-[6px] border border-carbon/15 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    data-testid="customer-proof-status"
+                    className="text-xs uppercase px-3 py-1 rounded-[100px] border border-brick-red text-brick-red"
+                  >
+                    {pickText(
+                      COPY.track.proofStatusLabels[latestProof.status],
+                      locale
+                    )}
+                  </span>
+                  <span className="text-xs text-press-black/70">
+                    {latestProof.file_path}
+                  </span>
+                </div>
+
+                {latestProof.comment && (
+                  <p className="text-sm text-press-black">
+                    {latestProof.comment}
+                  </p>
+                )}
+
+                {latestProof.status === "sent" && (
+                  <div className="space-y-3 pt-2 border-t border-carbon/10">
+                    <div>
+                      <label
+                        htmlFor="proof-change-comment"
+                        className="block text-xs uppercase tracking-wider text-carbon mb-1.5"
+                      >
+                        {pickText(COPY.track.changeCommentLabel, locale)}
+                      </label>
+                      <input
+                        id="proof-change-comment"
+                        type="text"
+                        value={proofComment}
+                        onChange={(e) => setProofComment(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-[6px] border border-carbon/25 bg-cream-white text-press-black text-sm"
+                      />
+                    </div>
+
+                    {proofError && (
+                      <p role="alert" className="text-xs text-brick-red">
+                        {proofError}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        data-testid="approve-proof-btn"
+                        disabled={proofBusy}
+                        onClick={() =>
+                          handleProofDecision(latestProof.id, "approved")
+                        }
+                        className="px-6 py-2 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-xs uppercase tracking-wider cursor-pointer hover:bg-soft-grey"
+                      >
+                        {pickText(COPY.track.approveProofBtn, locale)}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="request-changes-btn"
+                        disabled={proofBusy}
+                        onClick={() =>
+                          handleProofDecision(
+                            latestProof.id,
+                            "changes_requested"
+                          )
+                        }
+                        className="px-5 py-2 rounded-[100px] border border-carbon/30 text-carbon bg-cream-white text-xs uppercase tracking-wider cursor-pointer hover:bg-soft-grey"
+                      >
+                        {pickText(COPY.track.requestChangesBtn, locale)}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-3">
