@@ -4,6 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { COPY, pickText } from "@/lib/i18n/copy";
+import {
+  DEFAULT_OWNER_WHATSAPP,
+  formatWhatsAppUrl,
+} from "@/lib/supabase/storefront";
 
 export function SiteFooter() {
   const { locale } = useLocale();
@@ -67,6 +71,15 @@ export function SiteFooter() {
           >
             {pickText(COPY.nav.contact, locale)}
           </Link>
+          <a
+            data-testid="footer-whatsapp-cta"
+            href={formatWhatsAppUrl(DEFAULT_OWNER_WHATSAPP)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-1.5 rounded-[100px] border-2 border-brick-red text-brick-red bg-carbon text-xs uppercase tracking-wider hover:bg-cream-white transition-colors"
+          >
+            {pickText(COPY.contact.whatsappCta, locale)}
+          </a>
         </div>
       </div>
 

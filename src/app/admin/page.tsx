@@ -109,6 +109,7 @@ function AdminControlRoom({
   const awaitingCount = orders.filter(
     (o) => o.paid_status === "awaiting_verification"
   ).length;
+  const startRequestCount = orders.filter((o) => o.status === "new").length;
   const inProductionCount = orders.filter(
     (o) => o.status === "in_production"
   ).length;
@@ -143,12 +144,23 @@ function AdminControlRoom({
         </div>
 
         {/* Dashboard Summary (Paid Revenue ONLY) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
             <p className="text-[11px] uppercase text-press-black/75">
               Total Orders
             </p>
             <p className="text-2xl text-carbon">{orders.length}</p>
+          </div>
+          <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
+            <p className="text-[11px] uppercase text-press-black/75">
+              Start Requests
+            </p>
+            <p
+              data-testid="dashboard-start-requests"
+              className="text-2xl text-brick-red"
+            >
+              {startRequestCount}
+            </p>
           </div>
           <div className="bg-soft-grey rounded-[6px] border border-carbon/15 p-4">
             <p className="text-[11px] uppercase text-press-black/75">
@@ -183,10 +195,10 @@ function AdminControlRoom({
         >
           {(
             [
-              ["orders", "Orders"],
+              ["orders", "Batches & Orders"],
               ["products", "Products & Pricing"],
               ["messages", "Messages"],
-              ["content", "Content"],
+              ["content", "Past Batches & Content"],
               ["settings", "Settings"],
             ] as const
           ).map(([tabKey, label]) => (

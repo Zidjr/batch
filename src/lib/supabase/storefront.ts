@@ -8,6 +8,15 @@ import type {
   ProductVariant,
 } from "@/types/database";
 
+export const DEFAULT_OWNER_WHATSAPP = "+20 122 269 6632";
+
+export function formatWhatsAppUrl(rawNumber: string): string {
+  const digits = rawNumber.replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  const normalized = digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
+  return `https://wa.me/${normalized}`;
+}
+
 export interface StorefrontResult<T> {
   data: T;
   configured: boolean;
@@ -117,24 +126,38 @@ export async function fetchProductBySlug(slug: string): Promise<
   }
 }
 
-export async function fetchStorefrontExtras(): Promise<{
+export interface StorefrontExtras {
   configured: boolean;
   faqs: FaqItem[];
   gallery: GalleryItem[];
   whatsappNumber: string;
-}> {
+  heroSubheadEn: string;
+  heroSubheadAr: string;
+  announcement: {
+    enabled: boolean;
+    textEn: string;
+    textAr: string;
+  };
+}
+
+export async function fetchStorefrontExtras(): Promise<StorefrontExtras> {
+  const fallback: StorefrontExtras = {
+    configured: false,
+    faqs: [],
+    gallery: [],
+    whatsappNumber: DEFAULT_OWNER_WHATSAPP,
+    heroSubheadEn: "",
+    heroSubheadAr: "",
+    announcement: { enabled: false, textEn: "", textAr: "" },
+  };
+
   if (!isSupabaseConfigured()) {
-    return {
-      configured: false,
-      faqs: [],
-      gallery: [],
-      whatsappNumber: "",
-    };
+    return fallback;
   }
 
   try {
     const supabase = createClient();
-    const [{ data: faqs }, { data: gallery }, { data: whatsappSetting }] =
+    const [{ data: faqs }, { data: gallery }, { data: settingsRows }] =
       await Promise.all([
         supabase
           .from("faqs")
@@ -148,26 +171,48 @@ export async function fetchStorefrontExtras(): Promise<{
           .order("sort_order", { ascending: true }),
         supabase
           .from("settings")
-          .select("value_json")
-          .eq("key", "whatsapp_number")
-          .eq("is_public", true)
-          .maybeSingle(),
+          .select("key, value_json")
+          .in("key", ["whatsapp_number", "homepage_hero", "announcement"])
+          .eq("is_public", true),
       ]);
 
-    const waValue = (whatsappSetting?.value_json ?? {}) as { number?: string };
+    const settingsMap = new Map(
+      ((settingsRows as Array<{ key: string; value_json: Record<string, unknown> }>) ?? []).map(
+        (row) => [row.key, row.value_json ?? {}]
+      )
+    );
+
+    const waValue = (settingsMap.get("whatsapp_number") ?? {}) as { number?: string };
+    const heroValue = (settingsMap.get("homepage_hero") ?? {}) as {
+      subhead_en?: string;
+      subhead_ar?: string;
+    };
+    const annValue = (settingsMap.get("announcement") ?? {}) as {
+      enabled?: boolean;
+      text_en?: string;
+      text_ar?: string;
+    };
+
+    const resolvedWa =
+      typeof waValue.number === "string" && waValue.number.trim().length > 0
+        ? waValue.number.trim()
+        : DEFAULT_OWNER_WHATSAPP;
+
     return {
       configured: true,
       faqs: (faqs as FaqItem[]) ?? [],
       gallery: (gallery as GalleryItem[]) ?? [],
-      whatsappNumber: typeof waValue.number === "string" ? waValue.number : "",
+      whatsappNumber: resolvedWa,
+      heroSubheadEn: typeof heroValue.subhead_en === "string" ? heroValue.subhead_en : "",
+      heroSubheadAr: typeof heroValue.subhead_ar === "string" ? heroValue.subhead_ar : "",
+      announcement: {
+        enabled: Boolean(annValue.enabled),
+        textEn: typeof annValue.text_en === "string" ? annValue.text_en : "",
+        textAr: typeof annValue.text_ar === "string" ? annValue.text_ar : "",
+      },
     };
   } catch {
-    return {
-      configured: true,
-      faqs: [],
-      gallery: [],
-      whatsappNumber: "",
-    };
+    return { ...fallback, configured: true };
   }
 }
 

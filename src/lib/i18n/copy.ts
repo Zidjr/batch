@@ -219,7 +219,11 @@ export const COPY = {
     },
     whatsappCta: {
       en: "Chat on WhatsApp",
-      ar: "تواصل عبر واتساب",
+      ar: "تواصل مباشرة عبر واتساب",
+    },
+    whatsappDirectNote: {
+      en: "Message the owner directly — no form required.",
+      ar: "تواصل مع المالك مباشرة بدون تعبئة أي نموذج.",
     },
     whatsappPending: {
       en: "WhatsApp number to be confirmed by owner.",

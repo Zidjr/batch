@@ -10,8 +10,79 @@ import type {
   PriceTier,
   Product,
   ProductStatus,
+  ProductVariant,
   SiteSetting,
 } from "@/types/database";
+
+const ALLOWED_MEDIA_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
+
+// --- Admin Media Uploads (batch-media bucket, admin-write-only RLS) ---
+
+export async function uploadAdminMediaImage(
+  folder: "batches" | "products",
+  file: File
+): Promise<{ publicUrl: string | null; error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { publicUrl: null, error: "Supabase is not configured yet." };
+  }
+  if (!ALLOWED_MEDIA_TYPES.has(file.type)) {
+    return {
+      publicUrl: null,
+      error: "Image must be PNG, JPG, or WEBP.",
+    };
+  }
+  if (file.size > MAX_MEDIA_BYTES) {
+    return {
+      publicUrl: null,
+      error: "Image exceeds the 10 MB size limit.",
+    };
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+  const objectPath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+  const supabase = createClient();
+
+  const { error } = await supabase.storage
+    .from("batch-media")
+    .upload(objectPath, file, {
+      contentType: file.type,
+      upsert: false,
+    });
+
+  if (error) {
+    return { publicUrl: null, error: error.message };
+  }
+
+  const { data } = supabase.storage.from("batch-media").getPublicUrl(objectPath);
+  return { publicUrl: data.publicUrl, error: null };
+}
+
+// --- Orders (admin detail edits) ---
+
+export async function updateAdminOrderDetails(
+  id: string,
+  patch: Partial<Pick<Order, "address" | "notes" | "deposit_percent">>
+): Promise<{ data: Order | null; error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { data: null, error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .update(patch)
+    .eq("id", id)
+    .select()
+    .single();
+  return {
+    data: (data as Order | null) ?? null,
+    error: error?.message ?? null,
+  };
+}
 
 // --- Products ---
 
@@ -91,6 +162,79 @@ export async function deleteAdminProduct(
   }
   const supabase = createClient();
   const { error } = await supabase.from("products").delete().eq("id", id);
+  return { error: error?.message ?? null };
+}
+
+// --- Product Variants ---
+
+export async function fetchAllProductVariants(): Promise<{
+  data: ProductVariant[];
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) return { data: [], error: null };
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("product_variants")
+    .select("*")
+    .order("size", { ascending: true });
+  return {
+    data: (data as ProductVariant[]) ?? [],
+    error: error?.message ?? null,
+  };
+}
+
+export async function createProductVariant(input: {
+  product_id: string;
+  size: string;
+  colour: string;
+  price_egp: number | null;
+  stock: number;
+}): Promise<{ data: ProductVariant | null; error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { data: null, error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("product_variants")
+    .insert({
+      ...input,
+      size: input.size.trim(),
+      colour: input.colour.trim(),
+    })
+    .select()
+    .single();
+  return {
+    data: (data as ProductVariant | null) ?? null,
+    error: error?.message ?? null,
+  };
+}
+
+export async function updateProductVariant(
+  id: string,
+  patch: Partial<Pick<ProductVariant, "size" | "colour" | "price_egp" | "stock">>
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("product_variants")
+    .update(patch)
+    .eq("id", id);
+  return { error: error?.message ?? null };
+}
+
+export async function deleteProductVariant(
+  id: string
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("product_variants")
+    .delete()
+    .eq("id", id);
   return { error: error?.message ?? null };
 }
 
@@ -199,6 +343,17 @@ export async function toggleDiscountCode(
   return { error: error?.message ?? null };
 }
 
+export async function deleteDiscountCode(
+  id: string
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { error } = await supabase.from("discount_codes").delete().eq("id", id);
+  return { error: error?.message ?? null };
+}
+
 // --- Messages ---
 
 export async function fetchAdminMessages(): Promise<{
@@ -268,6 +423,23 @@ export async function createAdminFaq(input: {
   return { error: error?.message ?? null };
 }
 
+export async function updateAdminFaq(
+  id: string,
+  patch: Partial<
+    Pick<
+      FaqItem,
+      "question_en" | "question_ar" | "answer_en" | "answer_ar" | "visible" | "sort_order"
+    >
+  >
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { error } = await supabase.from("faqs").update(patch).eq("id", id);
+  return { error: error?.message ?? null };
+}
+
 export async function deleteAdminFaq(
   id: string
 ): Promise<{ error: string | null }> {
@@ -310,6 +482,26 @@ export async function createAdminGalleryItem(input: {
     ...input,
     visible: true,
   });
+  return { error: error?.message ?? null };
+}
+
+export async function updateAdminGalleryItem(
+  id: string,
+  patch: Partial<
+    Pick<
+      GalleryItem,
+      "image_path" | "caption_en" | "caption_ar" | "batch_label" | "visible" | "sort_order"
+    >
+  >
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Supabase is not configured yet." };
+  }
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("gallery_items")
+    .update(patch)
+    .eq("id", id);
   return { error: error?.message ?? null };
 }
 

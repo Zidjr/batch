@@ -5,9 +5,10 @@ import {
   fetchAdminSettings,
   saveAdminSetting,
 } from "@/lib/supabase/admin-crud";
+import { DEFAULT_OWNER_WHATSAPP } from "@/lib/supabase/storefront";
 
 export function AdminSettingsTab() {
-  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState(DEFAULT_OWNER_WHATSAPP);
   const [instapayHandle, setInstapayHandle] = useState("");
   const [instapayNumber, setInstapayNumber] = useState("");
   const [depositPercent, setDepositPercent] = useState("50");
@@ -23,7 +24,11 @@ export function AdminSettingsTab() {
     const map = new Map(res.data.map((s) => [s.key, s.value_json]));
 
     const wa = map.get("whatsapp_number") as { number?: string } | undefined;
-    if (wa?.number) setWhatsappNumber(wa.number);
+    setWhatsappNumber(
+      wa?.number && wa.number.trim().length > 0
+        ? wa.number
+        : DEFAULT_OWNER_WHATSAPP
+    );
 
     const ip = map.get("instapay_details") as
       | { handle?: string; number?: string }

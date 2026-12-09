@@ -103,6 +103,7 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
 
       const discounts: Array<Record<string, unknown>> = [];
       const faqs: Array<Record<string, unknown>> = [];
+      const gallery: Array<Record<string, unknown>> = [];
       const messages = [
         {
           id: "msg-1",
@@ -284,6 +285,36 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
           }
         }
 
+        if (pathname.endsWith("/rest/v1/gallery_items")) {
+          if (method === "GET") {
+            await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(gallery) });
+            return;
+          }
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          if (method === "POST") {
+            const body = req.postDataJSON() as Record<string, unknown>;
+            const created = { id: `gal-${gallery.length + 1}`, ...body };
+            gallery.push(created);
+            await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(created) });
+            return;
+          }
+        }
+
+        if (pathname.endsWith("/rest/v1/rpc/admin_transition_order_status")) {
+          if (currentRole !== "admin") {
+            await route.fulfill({ status: 403, body: JSON.stringify({ message: "Forbidden" }) });
+            return;
+          }
+          const body = req.postDataJSON() as { p_order_id: string; p_next_status: string };
+          const target = orders.find((o) => o.id === body.p_order_id);
+          if (target) target.status = body.p_next_status;
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(target ?? null) });
+          return;
+        }
+
         if (pathname.endsWith("/rest/v1/settings")) {
           if (method === "GET") {
             await route.fulfill({
@@ -308,6 +339,15 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
         await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
       });
 
+      // 0. Public storefront has NO /admin link and HAS direct WhatsApp button (+20 122 269 6632)
+      await page.goto(`http://127.0.0.1:${port}/`);
+      await expect(page.locator('a[href*="/admin"]')).toHaveCount(0);
+      await expect(page.getByTestId("whatsapp-direct-cta")).toBeVisible();
+      await expect(page.getByTestId("footer-whatsapp-cta")).toHaveAttribute(
+        "href",
+        "https://wa.me/201222696632"
+      );
+
       // Admin logs in
       await page.goto(`http://127.0.0.1:${port}/admin/login`);
       await page.fill("#admin-email", "owner@example.com");
@@ -315,8 +355,18 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
       await page.getByRole("button", { name: "Sign In" }).click();
       await expect(page).toHaveURL(/\/admin\/?$/);
 
-      // 1. Dashboard shows PAID-ONLY revenue (1100, NOT 2000)
+      // 1. Dashboard shows PAID-ONLY revenue (1100, NOT 2000) and Start Batch Requests count (1)
       await expect(page.getByTestId("dashboard-paid-revenue")).toHaveText("LE 1100");
+      await expect(page.getByTestId("dashboard-start-requests")).toHaveText("1");
+
+      // Filter Start Batch Requests (new) and update phase to proof_sent
+      await page.getByTestId("orders-bucket-requests").click();
+      await expect(page.getByTestId("admin-order-BCH-8002UN")).toBeVisible();
+      await expect(page.getByTestId("admin-order-BCH-8001PD")).toHaveCount(0);
+      await page.getByTestId("phase-select-BCH-8002UN").selectOption("proof_sent");
+      await page.getByTestId("apply-phase-BCH-8002UN").click();
+      await page.getByTestId("orders-bucket-all").click();
+      await expect(page.getByTestId("admin-order-status-BCH-8002UN")).toHaveText("proof_sent");
 
       // Export Orders CSV
       await page.getByTestId("export-orders-csv").click();
@@ -365,8 +415,15 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
       const waLink = page.getByRole("link", { name: "Reply via WhatsApp" });
       await expect(waLink).toHaveAttribute("href", "https://wa.me/201022223333");
 
-      // 4. Bilingual FAQ creation
+      // 4. Past Batches + Bilingual FAQ creation
       await page.getByTestId("admin-tab-content").click();
+      await page.getByTestId("gallery-batch-label").fill("AUC CS 2026");
+      await page.getByTestId("gallery-image-path").fill("/images/gallery/batch-01.jpg");
+      await page.getByTestId("gallery-caption-en").fill("AUC CS senior hoodies");
+      await page.getByTestId("gallery-caption-ar").fill("هوديز دفعة حاسبات الجامعة الأمريكية");
+      await page.getByTestId("add-gallery-btn").click();
+      await expect(page.locator("main")).toContainText("AUC CS 2026");
+
       await page.getByTestId("faq-question-en").fill("How long does production take?");
       await page.getByTestId("faq-question-ar").fill("كم يستغرق التصنيع؟");
       await page.getByTestId("faq-answer-en").fill("14 days after proof approval.");
@@ -404,16 +461,23 @@ test.describe("Stage 8: Full Admin Control Room CRUD + Non-Admin 403 Probes", ()
           headers,
           body: JSON.stringify({ key: "instapay_details", value_json: { handle: "hacker" }, is_public: true }),
         });
+        const galPost = await fetch("https://test-batch.supabase.co/rest/v1/gallery_items", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ batch_label: "Hacked", image_path: "/x.jpg" }),
+        });
         return {
           prodStatus: prodPost.status,
           dcStatus: dcPost.status,
           setStatus: setPost.status,
+          galStatus: galPost.status,
         };
       });
 
       expect(probes.prodStatus).toBe(403);
       expect(probes.dcStatus).toBe(403);
       expect(probes.setStatus).toBe(403);
+      expect(probes.galStatus).toBe(403);
     } finally {
       serverProc.kill("SIGTERM");
     }

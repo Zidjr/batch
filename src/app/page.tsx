@@ -19,7 +19,9 @@ import { useLocale } from "@/lib/i18n/LocaleContext";
 import { GALLERY_SLOT_IMAGES } from "@/lib/images/slots";
 import { COPY, pickText } from "@/lib/i18n/copy";
 import {
+  DEFAULT_OWNER_WHATSAPP,
   fetchStorefrontExtras,
+  formatWhatsAppUrl,
   sendContactMessage,
 } from "@/lib/supabase/storefront";
 import type { FaqItem, GalleryItem } from "@/types/database";
@@ -41,7 +43,16 @@ export default function HomePage() {
   const { locale } = useLocale();
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
-  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState(DEFAULT_OWNER_WHATSAPP);
+  const [heroSubheadOverride, setHeroSubheadOverride] = useState<{
+    en: string;
+    ar: string;
+  }>({ en: "", ar: "" });
+  const [announcement, setAnnouncement] = useState<{
+    enabled: boolean;
+    textEn: string;
+    textAr: string;
+  }>({ enabled: false, textEn: "", textAr: "" });
   const [configured, setConfigured] = useState(false);
 
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -61,7 +72,12 @@ export default function HomePage() {
       setConfigured(res.configured);
       setFaqs(res.faqs);
       setGallery(res.gallery);
-      setWhatsappNumber(res.whatsappNumber);
+      setWhatsappNumber(res.whatsappNumber || DEFAULT_OWNER_WHATSAPP);
+      setHeroSubheadOverride({
+        en: res.heroSubheadEn,
+        ar: res.heroSubheadAr,
+      });
+      setAnnouncement(res.announcement);
     });
     return () => {
       active = false;
@@ -115,10 +131,40 @@ export default function HomePage() {
     }
   }
 
-  const cleanWa = whatsappNumber.replace(/[^0-9]/g, "");
+  const waUrl = formatWhatsAppUrl(whatsappNumber || DEFAULT_OWNER_WHATSAPP);
+  const resolvedHeroSubhead =
+    locale === "ar"
+      ? heroSubheadOverride.ar.trim() || pickText(COPY.hero.subhead, locale)
+      : heroSubheadOverride.en.trim() || pickText(COPY.hero.subhead, locale);
+  const announcementText =
+    locale === "ar"
+      ? announcement.textAr.trim() || announcement.textEn.trim()
+      : announcement.textEn.trim() || announcement.textAr.trim();
+
+  // Group admin-added gallery rows by batch_label so multi-photo batches display together
+  const groupedGallery = gallery.reduce<
+    Array<{ label: string; items: GalleryItem[] }>
+  >((acc, item) => {
+    const label = (item.batch_label || "").trim() || "Batch";
+    const existing = acc.find((g) => g.label === label);
+    if (existing) {
+      existing.items.push(item);
+    } else {
+      acc.push({ label, items: [item] });
+    }
+    return acc;
+  }, []);
 
   return (
     <main className="w-full bg-cream-white">
+      {announcement.enabled && announcementText && (
+        <div
+          data-testid="site-announcement-bar"
+          className="w-full bg-carbon text-cream-white border-b border-carbon/20 px-4 py-2.5 text-center text-xs font-mono uppercase tracking-wider"
+        >
+          {announcementText}
+        </div>
+      )}
       {/* Hero — Flying Papers poster style over full-bleed first-drop video */}
       <section className="relative w-full overflow-hidden border-b border-carbon/15 bg-carbon px-4 sm:px-6 py-16 sm:py-24">
         <video
@@ -160,7 +206,7 @@ export default function HomePage() {
             data-testid="hero-tagline"
             className="text-base sm:text-lg text-cream-white max-w-xl leading-relaxed"
           >
-            {pickText(COPY.hero.subhead, locale)}
+            {resolvedHeroSubhead}
           </p>
 
           <Link
@@ -225,86 +271,110 @@ export default function HomePage() {
           </p>
         </div>
 
-        {gallery.length === 0 ? (
-          <div className="space-y-6">
+        <div className="space-y-6">
+          <article
+            data-testid="past-batch-entry"
+            className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
+          >
+            <div className="p-5 sm:p-6 border-b border-carbon/15 space-y-2">
+              <span className="inline-block text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
+                {pickText(COPY.gallery.featuredBatch.badge, locale)}
+              </span>
+              <h3 className="font-display font-black text-2xl sm:text-3xl tracking-[0.02em] uppercase text-carbon">
+                {pickText(COPY.gallery.featuredBatch.title, locale)}
+              </h3>
+              <p className="text-sm text-press-black max-w-2xl leading-relaxed">
+                {pickText(COPY.gallery.featuredBatch.description, locale)}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-6">
+              {KEPT_BAZAAR_PHOTOS.map((src, idx) => {
+                const photoSrc = GALLERY_SLOT_IMAGES.includes(src)
+                  ? src
+                  : GALLERY_SLOT_IMAGES[idx] ?? src;
+                const altText = pickText(
+                  COPY.gallery.featuredBatch.photoAlts[idx],
+                  locale
+                );
+                return (
+                  <div
+                    key={photoSrc}
+                    className="relative w-full aspect-[4/5] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden"
+                  >
+                    <Image
+                      src={photoSrc}
+                      alt={altText}
+                      fill
+                      unoptimized
+                      className="object-cover object-top"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          {groupedGallery.map((group) => (
             <article
-              data-testid="past-batch-entry"
+              key={group.label}
+              data-testid="admin-past-batch-entry"
               className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
             >
-              <div className="p-5 sm:p-6 border-b border-carbon/15 space-y-2">
-                <span className="inline-block text-xs font-mono uppercase px-3 py-1 rounded-[100px] border border-carbon/30 bg-cream-white text-carbon">
-                  {pickText(COPY.gallery.featuredBatch.badge, locale)}
-                </span>
+              <div className="p-5 sm:p-6 border-b border-carbon/15 space-y-1.5">
                 <h3 className="font-display font-black text-2xl sm:text-3xl tracking-[0.02em] uppercase text-carbon">
-                  {pickText(COPY.gallery.featuredBatch.title, locale)}
+                  {group.label}
                 </h3>
-                <p className="text-sm text-press-black max-w-2xl leading-relaxed">
-                  {pickText(COPY.gallery.featuredBatch.description, locale)}
-                </p>
+                {group.items[0] && (
+                  <p className="text-sm text-press-black max-w-2xl leading-relaxed">
+                    {locale === "ar"
+                      ? group.items[0].caption_ar || group.items[0].caption_en
+                      : group.items[0].caption_en}
+                  </p>
+                )}
               </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-6">
-                {KEPT_BAZAAR_PHOTOS.map((src, idx) => {
-                  const photoSrc = GALLERY_SLOT_IMAGES.includes(src)
-                    ? src
-                    : GALLERY_SLOT_IMAGES[idx] ?? src;
-                  const altText = pickText(
-                    COPY.gallery.featuredBatch.photoAlts[idx],
-                    locale
-                  );
-                  return (
-                    <div
-                      key={photoSrc}
-                      className="relative w-full aspect-[4/5] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden"
-                    >
+                {group.items.map((item, idx) => (
+                  <figure
+                    key={item.id}
+                    className="bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden"
+                  >
+                    <div className="relative w-full aspect-[4/5] bg-cream-white">
                       <Image
-                        src={photoSrc}
-                        alt={altText}
+                        src={
+                          item.image_path ||
+                          GALLERY_SLOT_IMAGES[idx % GALLERY_SLOT_IMAGES.length]
+                        }
+                        alt={
+                          locale === "ar"
+                            ? item.caption_ar || item.caption_en || group.label
+                            : item.caption_en || group.label
+                        }
                         fill
                         unoptimized
                         className="object-cover object-top"
                       />
                     </div>
-                  );
-                })}
+                    {(item.caption_en || item.caption_ar) &&
+                      group.items.length > 1 && (
+                        <figcaption className="p-3 text-xs text-press-black">
+                          {locale === "ar"
+                            ? item.caption_ar || item.caption_en
+                            : item.caption_en}
+                        </figcaption>
+                      )}
+                  </figure>
+                ))}
               </div>
             </article>
+          ))}
+
+          {gallery.length === 0 && (
             <p className="text-xs font-mono text-press-black/75">
               {pickText(COPY.gallery.empty, locale)}
             </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {gallery.map((item, idx) => (
-              <figure
-                key={item.id}
-                className="bg-soft-grey rounded-[6px] border border-carbon/15 overflow-hidden"
-              >
-                <div className="relative w-full aspect-[4/5] bg-cream-white">
-                  <Image
-                    src={
-                      item.image_path ||
-                      GALLERY_SLOT_IMAGES[idx % GALLERY_SLOT_IMAGES.length]
-                    }
-                    alt={
-                      locale === "ar"
-                        ? item.caption_ar || item.caption_en
-                        : item.caption_en
-                    }
-                    fill
-                    unoptimized
-                    className="object-cover object-top"
-                  />
-                </div>
-                <figcaption className="p-4 text-xs sm:text-sm text-press-black">
-                  {locale === "ar"
-                    ? item.caption_ar || item.caption_en
-                    : item.caption_en}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       <SwissDividerBand />
@@ -406,19 +476,23 @@ export default function HomePage() {
                 {pickText(COPY.contact.subtitle, locale)}
               </p>
 
-              {cleanWa ? (
-                <a
-                  href={`https://wa.me/${cleanWa}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-7 py-3 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-sm uppercase tracking-wider hover:bg-soft-grey transition-colors"
-                >
-                  {pickText(COPY.contact.whatsappCta, locale)}
-                </a>
-              ) : (
-                <p className="text-xs px-4 py-2 rounded-[100px] border border-carbon/20 inline-block text-press-black bg-soft-grey">
-                  {pickText(COPY.contact.whatsappPending, locale)}
-                </p>
+              {waUrl && (
+                <div className="space-y-2 pt-1">
+                  <a
+                    data-testid="whatsapp-direct-cta"
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-[100px] border-2 border-brick-red text-brick-red bg-cream-white text-sm uppercase tracking-wider hover:bg-soft-grey transition-colors"
+                  >
+                    <SketchMessageIcon className="w-4 h-4 shrink-0" />
+                    <span>{pickText(COPY.contact.whatsappCta, locale)}</span>
+                  </a>
+                  <p className="text-xs font-mono text-press-black/80">
+                    {pickText(COPY.contact.whatsappDirectNote, locale)}{" "}
+                    <span dir="ltr">{whatsappNumber || DEFAULT_OWNER_WHATSAPP}</span>
+                  </p>
+                </div>
               )}
             </div>
 

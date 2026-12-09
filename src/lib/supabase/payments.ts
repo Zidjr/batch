@@ -1,6 +1,6 @@
 import { createClient } from "./client";
 import { isSupabaseConfigured } from "./env";
-import type { Order } from "@/types/database";
+import type { Order, OrderItem, Proof, SizeEntry } from "@/types/database";
 
 const ALLOWED_RECEIPT_TYPES = new Set([
   "image/png",
@@ -19,6 +19,10 @@ export interface InstaPaySettings {
 
 export interface AdminOrderWithReceipt extends Order {
   receipt_signed_url: string | null;
+  design_signed_url: string | null;
+  items: OrderItem[];
+  size_entries: SizeEntry[];
+  proofs: Proof[];
 }
 
 export async function fetchInstaPaySettings(): Promise<{
@@ -166,17 +170,49 @@ export async function fetchAdminOrdersWithReceipts(): Promise<{
   }
 
   const orders = (data as Order[]) ?? [];
+  const orderIds = orders.map((o) => o.id);
+
+  let itemsList: OrderItem[] = [];
+  let sizesList: SizeEntry[] = [];
+  let proofsList: Proof[] = [];
+
+  if (orderIds.length > 0) {
+    const [itemsRes, sizesRes, proofsRes] = await Promise.all([
+      supabase.from("order_items").select("*").in("order_id", orderIds),
+      supabase.from("size_entries").select("*").in("order_id", orderIds),
+      supabase
+        .from("proofs")
+        .select("*")
+        .in("order_id", orderIds)
+        .order("created_at", { ascending: false }),
+    ]);
+    itemsList = (itemsRes.data as OrderItem[]) ?? [];
+    sizesList = (sizesRes.data as SizeEntry[]) ?? [];
+    proofsList = (proofsRes.data as Proof[]) ?? [];
+  }
+
   const enriched = await Promise.all(
     orders.map(async (order) => {
-      if (!order.receipt_file_path) {
-        return { ...order, receipt_signed_url: null };
-      }
-      const { data: signed } = await supabase.storage
-        .from("payment-receipts")
-        .createSignedUrl(order.receipt_file_path, 300);
+      const [receiptSigned, designSigned] = await Promise.all([
+        order.receipt_file_path
+          ? supabase.storage
+              .from("payment-receipts")
+              .createSignedUrl(order.receipt_file_path, 300)
+          : Promise.resolve({ data: null }),
+        order.design_file_path
+          ? supabase.storage
+              .from("design-proofs")
+              .createSignedUrl(order.design_file_path, 300)
+          : Promise.resolve({ data: null }),
+      ]);
+
       return {
         ...order,
-        receipt_signed_url: signed?.signedUrl ?? null,
+        receipt_signed_url: receiptSigned?.data?.signedUrl ?? null,
+        design_signed_url: designSigned?.data?.signedUrl ?? null,
+        items: itemsList.filter((i) => i.order_id === order.id),
+        size_entries: sizesList.filter((s) => s.order_id === order.id),
+        proofs: proofsList.filter((p) => p.order_id === order.id),
       };
     })
   );
