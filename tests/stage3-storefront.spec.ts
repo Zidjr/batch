@@ -179,6 +179,12 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await expect(page.locator("#gallery")).toContainText("Broke Millionaires");
     await expect(page.locator("#gallery img")).toHaveCount(3);
     await expect(page.locator("#delivery-policy img")).toHaveCount(1);
+    const policyText = await page.locator("#delivery-policy").innerText();
+    expect(policyText).toContain("3–5 working days");
+    expect(policyText).toContain("7–10 working days");
+    expect(policyText).toContain("Cairo, Giza, 6th of October, and New Cairo");
+    expect(policyText).toContain("2 days");
+    expect(policyText).toContain("7 days");
 
     const homeBroken = await page.evaluate(() =>
       Array.from(document.querySelectorAll("img"))
@@ -200,9 +206,9 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    // Check Size Guide exact numbers, TBD marks, and 4 diagram images
+    // Check Size Guide exact confirmed numbers, TBD marks for FW25 Hoodie Set, and all 5 diagram images
     await page.goto("/size-guide");
-    await expect(page.locator("main img")).toHaveCount(4);
+    await expect(page.locator("main img")).toHaveCount(5);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const sizeGuideBroken = await page.evaluate(async () => {
       const imgs = Array.from(document.querySelectorAll("img"));
@@ -222,12 +228,31 @@ test.describe("Stage 3: Bilingual Storefront & Flying Papers UI", () => {
     });
     expect(sizeGuideBroken).toEqual([]);
     const mainText = await page.locator("main").innerText();
+    // Zip-ups
     expect(mainText).toContain("65");
     expect(mainText).toContain("73");
     expect(mainText).toContain("67");
     expect(mainText).toContain("75");
     expect(mainText).toContain("69");
     expect(mainText).toContain("76");
+    // Ringer Tee
+    expect(mainText).toContain("52");
+    expect(mainText).toContain("68.5");
+    expect(mainText).toContain("20.5");
+    expect(mainText).toContain("48");
+    expect(mainText).toContain("21.5");
+    // Baby Tee
+    expect(mainText).toContain("37-42");
+    expect(mainText).toContain("28-33");
+    expect(mainText).toContain("51");
+    expect(mainText).toContain("39-44");
+    expect(mainText).toContain("53");
+    // Sweatpants
+    expect(mainText).toContain("72.5");
+    expect(mainText).toContain("31.5");
+    expect(mainText).toContain("106.5");
+    expect(mainText).toContain("42");
+    // FW25 Hoodie Set still TBC
     expect(mainText).toContain("To be confirmed by owner");
 
     // Check mobile viewport (390x844) across public routes for horizontal overflow

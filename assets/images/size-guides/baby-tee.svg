@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Baby tee flat-lay size guide diagram">
+  <rect width="800" height="500" fill="#ffffff"/>
+  <rect x="16" y="16" width="768" height="468" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+  <path d="M306 108 L356 88 C376 108 424 108 444 88 L494 108 L552 172 L504 202 L472 162 L464 366 L336 366 L328 162 L296 202 L248 172 Z" fill="#f2f2f2" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="330" y1="210" x2="470" y2="210" stroke="#e82c2a" stroke-width="2.5"/>
+  <text x="400" y="200" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a" text-anchor="middle">BUST</text>
+  <line x1="336" y1="300" x2="464" y2="300" stroke="#e82c2a" stroke-width="2.5"/>
+  <text x="400" y="290" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a" text-anchor="middle">WAIST</text>
+  <line x1="518" y1="98" x2="518" y2="366" stroke="#e82c2a" stroke-width="2.5"/>
+  <text x="562" y="242" font-family="monospace" font-size="11" font-weight="700" fill="#e82c2a">LENGTH</text>
+  <text x="400" y="452" font-family="monospace" font-size="13" font-weight="700" fill="#121212" text-anchor="middle">BABY TEE FLAT-LAY · BUST 37-42 / WAIST 28-33 / LEN 51-53 CM</text>
+</svg>

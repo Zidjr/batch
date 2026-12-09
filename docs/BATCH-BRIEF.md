@@ -44,13 +44,26 @@ Source: `http://ycm-egy-2.myshopify.com` (checked 2026-12-08; crawl dated 2026-0
 | FW25 Hoodie Set — Brown | TBC (no price yet) | Matching hoodie & sweatpants set; quote-only until owner confirms EGP price |
 | FW25 Hoodie Set — Black | TBC (no price yet) | Matching hoodie & sweatpants set; quote-only until owner confirms EGP price |
 
-## 5. Size guides (from `@ycm.eg` Instagram highlights)
+## 5. Size guides & delivery/return policy (owner-confirmed)
 
-Exact ringer-tee and sweatpants numbers were **NOT captured — do NOT invent them**; show the measurement points and mark numbers as `"to be confirmed by owner"`.
-
-- **Ringer T-shirt (Ringer Tee):** sizes S / M / L, measurements in cm, flat-lay method. Measurement points: chest, front length, sleeve length, back width, arm width. **Numbers: to be confirmed by owner.**
-- **Sweatpants:** sizes S / M / L. Measurement points: inseam, rise, length, waist. **Numbers: to be confirmed by owner.**
-- **Zip-ups:** `S: 65 length × 73 width`; `M: 67 × 75`; `L: 69 × 76`.
+- **Ringer T-shirt (Ringer Tee, cm, flat-lay):**
+  - `S`: Chest `52`, Front length `67`, Sleeve length `20.5`, Back width `48`, Arm width `19.5`
+  - `M`: Chest `54`, Front length `68.5`, Sleeve length `21.5`, Back width `50`, Arm width `20.5`
+  - `L`: Chest `56`, Front length `70`, Sleeve length `22.5`, Back width `52`, Arm width `21.5`
+- **Baby Tee (cm):**
+  - `S`: Bust `37-42`, Waist `28-33`, Length `51`
+  - `M`: Bust `38-43`, Waist `29-34`, Length `52`
+  - `L`: Bust `39-44`, Waist `30-35`, Length `53`
+- **Sweatpants (cm):**
+  - `S`: Inseam `72.5`, Rise `31.5`, Length `104`, Waist `38`
+  - `M`: Inseam `73.5`, Rise `33`, Length `106.5`, Waist `40`
+  - `L`: Inseam `75`, Rise `34`, Length `109`, Waist `42`
+- **Zip-ups (cm):** `S: 65 length × 73 width`; `M: 67 × 75`; `L: 69 × 76`.
+- **FW25 Hoodie Set (cm):** numbers **to be confirmed by owner**.
+- **Delivery & Return/Refund Policy:**
+  - Delivery timeframe: `3–5 working days` (pre-orders `7–10 working days`)
+  - Coverage: `Cairo, Giza, October, New Cairo`
+  - Return / exchange: within `2 days`; Refund: within `7 days`
 
 ## 6. The two users
 

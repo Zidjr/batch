@@ -21,6 +21,7 @@ export const GALLERY_SLOT_IMAGES: string[] = [
 ];
 
 export const SIZE_GUIDE_SLOT_IMAGES: Record<string, string> = {
+  "baby-tee": "/images/size-guides/baby-tee.svg",
   "fw25-hoodie-set": "/images/size-guides/fw25-hoodie-set.svg",
   "ringer-tee": "/images/size-guides/ringer-tee.svg",
   "sweatpants": "/images/size-guides/sweatpants.svg",

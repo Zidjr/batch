@@ -113,36 +113,42 @@ export const COPY = {
       ar: "سياسة التسليم والإنتاج",
     },
     subtitle: {
-      en: "Designed for senior classes in Cairo. Clear milestones, swap-ready policy visual, and full owner control in Admin Settings.",
-      ar: "مصممة لدفعات التخرج بالقاهرة. خطوات واضحة وإطار جاهز لصورة السياسة مع تحكم كامل من لوحة الإدارة.",
+      en: "Confirmed Cairo delivery timelines, zones, return & refund policy, and proof-first production.",
+      ar: "مواعيد ومناطق التوصيل المعتمدة، سياسة الاستبدال والاسترجاع، واعتماد البروفة قبل التصنيع.",
     },
     points: [
       {
-        title: { en: "Cairo Zones & Campus Handoff", ar: "مناطق القاهرة والتسليم الجامعي" },
+        title: { en: "Delivery Timeframe", ar: "مدة التوصيل" },
         body: {
-          en: "Group delivery or campus pickup zones are configured by the owner in Admin Settings.",
-          ar: "يحدد المالك مناطق التوصيل أو الاستلام الجامعي من إعدادات لوحة التحكم.",
+          en: "3–5 working days for ready stock; 7–10 working days for pre-orders.",
+          ar: "من ٣ إلى ٥ أيام عمل للقطع المتوفرة، ومن ٧ إلى ١٠ أيام عمل للطلبات المسبقة (Pre-orders).",
         },
       },
       {
-        title: { en: "Proof Gate Before Production", ar: "اعتماد البروفة قبل التصنيع" },
+        title: { en: "Delivery Coverage", ar: "مناطق التوصيل" },
         body: {
-          en: "No batch enters production or delivery before the customer approves the design proof.",
-          ar: "لا يدخل أي طلب مرحلة التصنيع أو التسليم قبل اعتماد العميل لبروفة التصميم.",
+          en: "Cairo, Giza, 6th of October, and New Cairo.",
+          ar: "القاهرة، الجيزة، ٦ أكتوبر، والقاهرة الجديدة.",
         },
       },
       {
-        title: { en: "InstaPay Deposit Only", ar: "الدفع عبر إنستاباي فقط" },
+        title: {
+          en: "Returns, Exchanges & Refunds",
+          ar: "الاستبدال والاسترجاع",
+        },
         body: {
-          en: "Transfers are sent via InstaPay and verified manually by the owner after checking the bank app.",
-          ar: "يتم التحويل عبر إنستاباي فقط ويراجعه المالك يدوياً قبل تأكيد الدفع.",
+          en: "Return or exchange within 2 days of delivery. Refunds processed within 7 days.",
+          ar: "الاستبدال أو الاسترجاع خلال يومين من الاستلام، واسترداد المبلغ خلال ٧ أيام.",
         },
       },
       {
-        title: { en: "Production Lead Time", ar: "مدة الإنتاج" },
+        title: {
+          en: "Bespoke Proof & InstaPay",
+          ar: "بروفة التصميم وإنستاباي",
+        },
         body: {
-          en: "Production turnaround days are set by the owner per drop once sizes and proof are confirmed.",
-          ar: "يحدد المالك أيام التنفيذ لكل دفعة بعد تأكيد المقاسات والبروفة.",
+          en: "Bespoke senior batches require customer proof approval before production; payments via InstaPay only.",
+          ar: "طلبات الدفعات المخصصة تتطلب اعتماد البروفة قبل التصنيع، والدفع عبر إنستاباي فقط.",
         },
       },
     ],
@@ -409,8 +415,8 @@ export const COPY = {
   sizeGuide: {
     heading: { en: "SIZE GUIDE", ar: "دليل المقاسات" },
     subtitle: {
-      en: "Flat-lay garment measurements in centimetres (cm). Uncaptured blanks are marked clearly until confirmed by owner.",
-      ar: "قياسات القطع بالسنتيمتر (سم). المقاسات غير المؤكدة موضحة لحين تأكيد المالك.",
+      en: "Confirmed flat-lay garment measurements in centimetres (cm) for Zip-Ups, Ringer Tees, Baby Tees, and Sweatpants. Uncaptured sets remain marked until confirmed by owner.",
+      ar: "قياسات القطع المعتمدة بالسنتيمتر (سم) لـ Zip-Ups وRinger Tees وBaby Tees وSweatpants، مع توضيح الأطقم قيد التأكيد.",
     },
     tbd: {
       en: "To be confirmed by owner",
@@ -432,6 +438,12 @@ export const COPY = {
       sleeveLength: { en: "Sleeve length", ar: "طول الكم" },
       backWidth: { en: "Back width", ar: "عرض الظهر" },
       armWidth: { en: "Arm width", ar: "عرض الذراع" },
+    },
+    babyTee: {
+      title: { en: "Baby Tee (cm)", ar: "بيبي تي (سم)" },
+      bust: { en: "Bust", ar: "محيط الصدر" },
+      waist: { en: "Waist", ar: "الوسط" },
+      length: { en: "Length", ar: "الطول" },
     },
     sweatpants: {
       title: { en: "Sweatpants (cm)", ar: "بنطلون رياضي (سم)" },

@@ -153,7 +153,28 @@ const STARTER_PRODUCTS: StarterProduct[] = [
 
 const DEFAULT_SETTINGS = [
   { key: "deposit_percent", value_json: { percent: 50 }, is_public: true },
-  { key: "production_days", value_json: { days: null }, is_public: true },
+  {
+    key: "production_days",
+    value_json: {
+      days: 5,
+      standard_working_days: "3-5",
+      preorder_working_days: "7-10",
+    },
+    is_public: true,
+  },
+  {
+    key: "shipping_zones",
+    value_json: {
+      note: "Cairo, Giza, October, New Cairo · 3-5 working days (pre-orders 7-10 working days)",
+      zones: ["Cairo", "Giza", "October", "New Cairo"],
+    },
+    is_public: true,
+  },
+  {
+    key: "return_policy",
+    value_json: { return_exchange_days: 2, refund_days: 7 },
+    is_public: true,
+  },
   { key: "store_open", value_json: { open: true }, is_public: true },
   { key: "whatsapp_number", value_json: { number: "" }, is_public: true },
   {

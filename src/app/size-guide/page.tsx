@@ -12,6 +12,24 @@ const ZIP_UP_ROWS = [
   { size: "L", length: 69, width: 76 },
 ] as const;
 
+const RINGER_TEE_ROWS = [
+  { size: "S", chest: 52, length: 67, sleeve: 20.5, backWidth: 48, armWidth: 19.5 },
+  { size: "M", chest: 54, length: 68.5, sleeve: 21.5, backWidth: 50, armWidth: 20.5 },
+  { size: "L", chest: 56, length: 70, sleeve: 22.5, backWidth: 52, armWidth: 21.5 },
+] as const;
+
+const BABY_TEE_ROWS = [
+  { size: "S", bust: "37-42", waist: "28-33", length: 51 },
+  { size: "M", bust: "38-43", waist: "29-34", length: 52 },
+  { size: "L", bust: "39-44", waist: "30-35", length: 53 },
+] as const;
+
+const SWEATPANTS_ROWS = [
+  { size: "S", inseam: 72.5, rise: 31.5, length: 104, waist: 38 },
+  { size: "M", inseam: 73.5, rise: 33, length: 106.5, waist: 40 },
+  { size: "L", inseam: 75, rise: 34, length: 109, waist: 42 },
+] as const;
+
 const SIZES = ["S", "M", "L"] as const;
 
 export default function SizeGuidePage() {
@@ -80,7 +98,7 @@ export default function SizeGuidePage() {
           </div>
         </section>
 
-        {/* Ringer T-shirt — measurement points only, numbers strictly TBD */}
+        {/* Ringer T-shirt — owner-confirmed measurements */}
         <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">
           <h2 className="text-2xl text-carbon uppercase">
             {pickText(COPY.sizeGuide.ringerTee.title, locale)}
@@ -121,17 +139,17 @@ export default function SizeGuidePage() {
                 </tr>
               </thead>
               <tbody>
-                {SIZES.map((size) => (
+                {RINGER_TEE_ROWS.map((row) => (
                   <tr
-                    key={size}
+                    key={row.size}
                     className="border-b border-carbon/10 last:border-b-0"
                   >
-                    <td className="p-3 text-carbon">{size}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
+                    <td className="p-3 text-carbon">{row.size}</td>
+                    <td className="p-3 text-press-black">{row.chest}</td>
+                    <td className="p-3 text-press-black">{row.length}</td>
+                    <td className="p-3 text-press-black">{row.sleeve}</td>
+                    <td className="p-3 text-press-black">{row.backWidth}</td>
+                    <td className="p-3 text-press-black">{row.armWidth}</td>
                   </tr>
                 ))}
               </tbody>
@@ -139,7 +157,58 @@ export default function SizeGuidePage() {
           </div>
         </section>
 
-        {/* Sweatpants — measurement points only, numbers strictly TBD */}
+        {/* Baby Tee — owner-confirmed measurements */}
+        <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">
+          <h2 className="text-2xl text-carbon uppercase">
+            {pickText(COPY.sizeGuide.babyTee.title, locale)}
+          </h2>
+          {SIZE_GUIDE_SLOT_IMAGES["baby-tee"] && (
+            <div className="relative w-full aspect-[16/10] bg-cream-white rounded-[6px] border border-carbon/15 overflow-hidden">
+              <Image
+                src={SIZE_GUIDE_SLOT_IMAGES["baby-tee"]}
+                alt={pickText(COPY.sizeGuide.babyTee.title, locale)}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse bg-cream-white rounded-[6px] overflow-hidden border border-carbon/15">
+              <thead>
+                <tr className="border-b border-carbon/15 text-carbon uppercase text-xs">
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.sizeCol, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.babyTee.bust, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.babyTee.waist, locale)}
+                  </th>
+                  <th className="p-3 text-start">
+                    {pickText(COPY.sizeGuide.babyTee.length, locale)}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {BABY_TEE_ROWS.map((row) => (
+                  <tr
+                    key={row.size}
+                    className="border-b border-carbon/10 last:border-b-0"
+                  >
+                    <td className="p-3 text-carbon">{row.size}</td>
+                    <td className="p-3 text-press-black">{row.bust}</td>
+                    <td className="p-3 text-press-black">{row.waist}</td>
+                    <td className="p-3 text-press-black">{row.length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Sweatpants — owner-confirmed measurements */}
         <section className="bg-soft-grey rounded-[6px] border border-carbon/15 p-6 space-y-4">
           <h2 className="text-2xl text-carbon uppercase">
             {pickText(COPY.sizeGuide.sweatpants.title, locale)}
@@ -177,16 +246,16 @@ export default function SizeGuidePage() {
                 </tr>
               </thead>
               <tbody>
-                {SIZES.map((size) => (
+                {SWEATPANTS_ROWS.map((row) => (
                   <tr
-                    key={size}
+                    key={row.size}
                     className="border-b border-carbon/10 last:border-b-0"
                   >
-                    <td className="p-3 text-carbon">{size}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
-                    <td className="p-3 text-press-black/70 text-xs">{tbd}</td>
+                    <td className="p-3 text-carbon">{row.size}</td>
+                    <td className="p-3 text-press-black">{row.inseam}</td>
+                    <td className="p-3 text-press-black">{row.rise}</td>
+                    <td className="p-3 text-press-black">{row.length}</td>
+                    <td className="p-3 text-press-black">{row.waist}</td>
                   </tr>
                 ))}
               </tbody>

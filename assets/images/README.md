@@ -25,6 +25,7 @@ Supported extensions in priority order (highest wins when both exist):
 ### `assets/images/size-guides/`
 - `zip-ups.*`
 - `ringer-tee.*`
+- `baby-tee.*`
 - `sweatpants.*`
 - `fw25-hoodie-set.*`
 
