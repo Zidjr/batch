@@ -267,6 +267,42 @@ export const COPY = {
       awaiting_verification: { en: "Awaiting Verification", ar: "بانتظار التأكيد" },
       paid: { en: "Paid", ar: "مدفوع" },
     },
+    payInstaPayCta: {
+      en: "Pay via InstaPay / Upload Receipt",
+      ar: "الدفع عبر إنستاباي / رفع الإيصال",
+    },
+  },
+  checkout: {
+    heading: { en: "INSTAPAY CHECKOUT", ar: "الدفع عبر إنستاباي" },
+    onlyMethodBadge: {
+      en: "INSTAPAY ONLY",
+      ar: "إنستاباي فقط",
+    },
+    subtitle: {
+      en: "Transfer your deposit via InstaPay and upload the receipt screenshot. Orders remain awaiting verification until confirmed by the owner.",
+      ar: "حوّل العربون عبر إنستاباي وارفع صورة الإيصال. يظل الطلب بانتظار التأكيد حتى يراجعه المالك.",
+    },
+    instapayDetailsTitle: {
+      en: "InstaPay Account Details",
+      ar: "بيانات حساب إنستاباي",
+    },
+    instapayPending: {
+      en: "InstaPay number/QR to be configured by owner in Admin Settings.",
+      ar: "رقم أو رمز إنستاباي قيد الإعداد من المالك في لوحة التحكم.",
+    },
+    handleLabel: { en: "InstaPay Address", ar: "عنوان إنستاباي" },
+    numberLabel: { en: "InstaPay Number", ar: "رقم إنستاباي" },
+    findOrderBtn: { en: "Load Order for Payment", ar: "عرض تفاصيل الدفع" },
+    receiptLabel: {
+      en: "Receipt Screenshot (PNG, JPG, WEBP · max 10MB)",
+      ar: "صورة إيصال التحويل (PNG, JPG, WEBP · حد أقصى 10MB)",
+    },
+    uploadBtn: { en: "Submit Receipt Evidence", ar: "إرسال صورة الإيصال" },
+    uploadingBtn: { en: "Uploading...", ar: "جاري الرفع..." },
+    awaitingNote: {
+      en: "Receipt upload is evidence only. Status stays Awaiting Verification until confirmed by the owner.",
+      ar: "صورة الإيصال دليل تحويل فقط. تظل الحالة بانتظار التأكيد حتى يعتمدها المالك.",
+    },
   },
   sizeGuide: {
     heading: { en: "SIZE GUIDE", ar: "دليل المقاسات" },

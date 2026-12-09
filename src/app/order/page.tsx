@@ -167,6 +167,12 @@ function OrderFormContent() {
               {pickText(COPY.order.collectSizesLink, locale)}
             </Link>
             <Link
+              href={`/checkout?code=${encodeURIComponent(createdOrder.code)}`}
+              className="px-6 py-2.5 rounded-[100px] border border-carbon/25 text-carbon bg-cream-white text-xs uppercase tracking-wider"
+            >
+              {pickText(COPY.track.payInstaPayCta, locale)}
+            </Link>
+            <Link
               href={`/track?code=${encodeURIComponent(createdOrder.code)}`}
               className="px-6 py-2.5 rounded-[100px] border border-carbon/25 text-carbon bg-cream-white text-xs uppercase tracking-wider"
             >

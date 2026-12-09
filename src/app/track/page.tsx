@@ -138,12 +138,22 @@ function TrackOrderContent() {
                     .join(" · ")}
                 </p>
               </div>
-              <Link
-                href={`/sizes?code=${encodeURIComponent(order.code)}`}
-                className="px-5 py-2 rounded-[100px] border border-carbon/25 bg-cream-white text-xs uppercase tracking-wider text-carbon hover:border-brick-red hover:text-brick-red"
-              >
-                {pickText(COPY.order.collectSizesLink, locale)}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href={`/sizes?code=${encodeURIComponent(order.code)}`}
+                  className="px-5 py-2 rounded-[100px] border border-carbon/25 bg-cream-white text-xs uppercase tracking-wider text-carbon hover:border-brick-red hover:text-brick-red"
+                >
+                  {pickText(COPY.order.collectSizesLink, locale)}
+                </Link>
+                {order.paid_status !== "paid" && (
+                  <Link
+                    href={`/checkout?code=${encodeURIComponent(order.code)}`}
+                    className="px-5 py-2 rounded-[100px] border-2 border-brick-red bg-cream-white text-xs uppercase tracking-wider text-brick-red hover:bg-soft-grey"
+                  >
+                    {pickText(COPY.track.payInstaPayCta, locale)}
+                  </Link>
+                )}
+              </div>
             </div>
 
             <div className="space-y-2">
